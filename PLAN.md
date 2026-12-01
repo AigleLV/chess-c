@@ -20,9 +20,10 @@ Ce plan découpe le projet en **étapes courtes**, chacune avec :
 | 3 | Chaque pièce ne bouge que selon ses règles | `switch`, fonctions, `abs`, boucles |
 | 4 | Plus de coup qui laisse son roi en échec | copie de `struct`, pointeurs, fonctions pures |
 | 5 | Échec et mat / pat détectés, partie finie | génération de coups, tableaux dynamiques |
-| 6 | Roque, prise en passant, promotion | état de partie, flags, cas particuliers |
-| 7 | Annuler un coup, sauvegarder/charger | piles, `malloc`/`free`, fichiers (`fopen`) |
-| 8 (bonus) | IA simple, couleurs, interface graphique | récursivité, minimax, bibliothèques externes |
+| 6 | On joue à la souris dans une fenêtre raylib | bibliothèque externe, boucle de jeu, séparation logique/affichage |
+| 7 | Roque, prise en passant, promotion | état de partie, flags, cas particuliers |
+| 8 | Annuler un coup, sauvegarder/charger | piles, `malloc`/`free`, fichiers (`fopen`) |
+| 9 (bonus) | IA simple, sons, animations | récursivité, minimax |
 
 ---
 
@@ -34,16 +35,20 @@ CHESS/
 ├── README.md
 ├── PLAN.md
 ├── include/          # fichiers .h (déclarations)
-│   ├── board.h       # plateau, pièces, affichage
+│   ├── board.h       # plateau, pièces
 │   ├── move.h        # structure Move, lecture/parsing des coups
 │   ├── rules.h       # validité des coups, échec, mat
-│   └── game.h        # boucle de jeu, état de la partie
+│   ├── game.h        # état de la partie
+│   └── display.h     # affichage (terminal ou raylib)
 ├── src/              # fichiers .c (implémentations)
 │   ├── main.c
 │   ├── board.c
 │   ├── move.c
 │   ├── rules.c
-│   └── game.c
+│   ├── game.c
+│   ├── display_terminal.c   # printf  (étapes 1 à 5)
+│   └── display_raylib.c     # fenêtre (étape 6)
+├── assets/           # images des pièces (étape 6)
 └── tests/            # petits programmes de test
     └── test_rules.c
 ```
@@ -51,20 +56,25 @@ CHESS/
 Pourquoi séparer en plusieurs fichiers ? Pour apprendre les **headers**, les
 **include guards** (`#ifndef BOARD_H`), la **compilation séparée** et l'édition de liens.
 
+**Règle importante : la logique ne dessine jamais.** `board.c`, `move.c` et `rules.c`
+ne contiennent ni `printf` d'affichage du plateau, ni appel à raylib. Seuls les fichiers
+`display_*.c` savent *comment* le jeu est montré. Ainsi, passer du terminal à
+raylib (étape 6) ne demande de réécrire aucune règle.
+
 ### Structures de données de départ (suggestion)
 
 ```c
 typedef enum { EMPTY, PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING } PieceType;
-typedef enum { NONE, WHITE, BLACK } Color;
+typedef enum { SIDE_NONE, SIDE_WHITE, SIDE_BLACK } Side;
 
 typedef struct {
     PieceType type;
-    Color     color;
+    Side      side;
 } Piece;
 
 typedef struct {
     Piece board[8][8];   // board[ligne][colonne], ligne 0 = rangée 1
-    Color turn;          // à qui de jouer
+    Side  turn;          // à qui de jouer
     // ajouté plus tard (étape 6) :
     // int castling_rights;   // droits de roque (bits)
     // int en_passant_col;    // colonne de prise en passant, -1 si aucune
@@ -73,9 +83,13 @@ typedef struct {
 typedef struct {
     int from_row, from_col;
     int to_row,   to_col;
-    PieceType promotion;  // utilisé à l'étape 6
+    PieceType promotion;  // utilisé à l'étape 7
 } Move;
 ```
+
+> ⚠️ Pourquoi `Side` et pas `Color` ? raylib définit déjà un type `Color` (couleur RGB)
+> ainsi que les constantes `WHITE` et `BLACK`. Utiliser les mêmes noms provoquerait des
+> erreurs de compilation à l'étape 6. Le préfixe `SIDE_` évite tout conflit.
 
 ---
 
@@ -104,9 +118,9 @@ typedef struct {
   a b c d e f g h
 ```
 
-- [ ] Définir `PieceType`, `Color`, `Piece`, `Game` dans `board.h`
+- [ ] Définir `PieceType`, `Side`, `Piece`, `Game` dans `board.h`
 - [ ] `void board_init(Game *g)` : place les pièces de départ
-- [ ] `void board_print(const Game *g)` : affiche le plateau (majuscules = blancs)
+- [ ] `void board_print(const Game *g)` : affiche le plateau (majuscules = blancs) — elle sera déplacée dans `display_terminal.c` à l'étape 6
 - [ ] `char piece_to_char(Piece p)` : convertit une pièce en lettre
 - [ ] Bonus : affichage Unicode (♔♕♖…) ou couleurs ANSI
 
@@ -155,9 +169,9 @@ Commence par les règles générales, puis une fonction par pièce :
 
 **Objectif :** impossible de jouer un coup qui laisse son propre roi attaqué.
 
-- [ ] `int find_king(const Game *g, Color c, int *row, int *col)`
-- [ ] `int is_square_attacked(const Game *g, int row, int col, Color by)` : une pièce de `by` peut-elle aller là ?
-- [ ] `int in_check(const Game *g, Color c)`
+- [ ] `int find_king(const Game *g, Side s, int *row, int *col)`
+- [ ] `int is_square_attacked(const Game *g, int row, int col, Side by)` : une pièce de `by` peut-elle aller là ?
+- [ ] `int in_check(const Game *g, Side s)`
 - [ ] `int is_legal(const Game *g, Move m)` : copier le `Game`, jouer le coup sur la copie, vérifier que le roi n'est pas en échec
 - [ ] Afficher « Échec ! » quand c'est le cas
 
@@ -179,11 +193,56 @@ Commence par les règles générales, puis une fonction par pièce :
 
 ---
 
-## Étape 6 — Les coups spéciaux *(fin de ton étape 3)*
+## Étape 6 — Interface graphique avec raylib
+
+**Objectif :** jouer une partie complète à la souris dans une fenêtre.
+Les règles des étapes 3 à 5 sont réutilisées **sans modification**.
+
+### 6.1 — Installation
+- [ ] `brew install raylib`
+- [ ] Ajouter au `Makefile` :
+  ```make
+  CFLAGS  += $(shell pkg-config --cflags raylib)
+  LDFLAGS += $(shell pkg-config --libs raylib)
+  ```
+  et utiliser `$(LDFLAGS)` dans la règle d'édition de liens
+- [ ] Ouvrir une fenêtre vide (`InitWindow`, boucle `while (!WindowShouldClose())`, `CloseWindow`)
+
+### 6.2 — Séparer l'affichage
+- [ ] Déplacer `board_print` dans `display_terminal.c`
+- [ ] Créer `display.h` avec les fonctions d'affichage communes
+- [ ] Vérifier que le jeu en terminal marche toujours (rien ne doit casser)
+
+### 6.3 — Dessiner le plateau
+- [ ] Constante `#define CASE 80` (taille d'une case en pixels)
+- [ ] Damier : `DrawRectangle`, couleur selon `(ligne + col) % 2`
+- [ ] Attention : à l'écran, y = 0 est **en haut** → `y = (7 - ligne) * CASE`
+- [ ] Pièces en lettres d'abord (`DrawText`), puis en images (`LoadTexture` / `DrawTexture`
+  avec des PNG dans `assets/`, à libérer avec `UnloadTexture`)
+- [ ] Coordonnées a–h / 1–8 sur les bords
+
+### 6.4 — Jouer à la souris
+- [ ] Convertir un clic en case : `col = x / CASE`, `ligne = 7 - y / CASE`
+- [ ] 1er clic : sélectionner une pièce du joueur dont c'est le tour (case surlignée)
+- [ ] 2e clic : construire un `Move` et appeler **la même** fonction `is_legal` qu'en terminal
+- [ ] Afficher les cases où la pièce sélectionnée peut aller (grâce à `generate_legal_moves`)
+- [ ] Mettre en évidence le roi en échec, afficher « Échec et mat » / « Pat » à la fin
+
+### 6.5 — Choisir le mode
+- [ ] Deux exécutables (`make terminal` et `make gui`) **ou** un argument `./chess --gui`
+
+**Notions :** utiliser une bibliothèque externe (headers, `pkg-config`, édition de liens),
+boucle de jeu (entrées → mise à jour → dessin, 60 fois/seconde), état d'interface
+(case sélectionnée), conversion entre coordonnées écran et coordonnées du plateau,
+chargement/libération de ressources.
+
+---
+
+## Étape 7 — Les coups spéciaux *(fin de ton étape 3)*
 
 **Objectif :** toutes les règles officielles des déplacements.
 
-- [ ] **Promotion** : pion sur la dernière rangée → demander la pièce (`e7e8q`)
+- [ ] **Promotion** : pion sur la dernière rangée → demander la pièce (`e7e8q` en terminal, petit menu en raylib)
 - [ ] **Roque** : roi et tour jamais bougés, cases vides, roi ni en échec ni traversant une case attaquée
 - [ ] **Prise en passant** : mémoriser la colonne du pion qui vient d'avancer de 2
 - [ ] Mettre à jour les droits de roque dans `apply_move`
@@ -192,7 +251,7 @@ Commence par les règles générales, puis une fonction par pièce :
 
 ---
 
-## Étape 7 — Confort et mémoire
+## Étape 8 — Confort et mémoire
 
 **Objectif :** une partie agréable à jouer.
 
@@ -207,11 +266,11 @@ Commence par les règles générales, puis une fonction par pièce :
 
 ---
 
-## Étape 8 — Bonus
+## Étape 9 — Bonus
 
 - [ ] IA aléatoire (choisit un coup légal au hasard : `rand()`)
 - [ ] IA **minimax** avec évaluation matérielle, puis élagage alpha-bêta
-- [ ] Interface graphique avec **SDL2** ou **raylib**
+- [ ] raylib : sons (`LoadSound`), animation des déplacements, glisser-déposer des pièces
 - [ ] Tests automatiques : positions connues + nombre de coups attendus (**perft**)
 
 ---

@@ -1,6 +1,6 @@
 # ♟️ Chess in C
 
-Un jeu d'échecs jouable dans le terminal, écrit en **C pur** (C11, sans bibliothèque externe).
+Un jeu d'échecs écrit en **C** (C11), jouable dans le terminal puis dans une fenêtre graphique avec [raylib](https://www.raylib.com/).
 
 Ce projet est avant tout un **projet d'apprentissage** : le but est de progresser en C
 (structures, pointeurs, mémoire, compilation séparée, fichiers…) en construisant un
@@ -16,6 +16,7 @@ programme complet et non trivial.
 - [ ] Saisie des coups en notation simple (`e2e4`)
 - [ ] Déplacements de toutes les pièces
 - [ ] Détection de l'échec, de l'échec et mat et du pat
+- [ ] Interface graphique avec raylib (jeu à la souris)
 - [ ] Roque, prise en passant, promotion
 - [ ] Annulation de coup (`undo`)
 - [ ] Sauvegarde / chargement de partie
@@ -47,8 +48,10 @@ Majuscules = pièces blanches, minuscules = pièces noires.
 
 - Un compilateur C (`gcc` ou `clang`)
 - `make`
+- [raylib](https://www.raylib.com/) pour la version graphique (à partir de l'étape 6)
 
-Sur macOS : `xcode-select --install`. Sur Debian/Ubuntu : `sudo apt install build-essential`.
+Sur macOS : `xcode-select --install` puis `brew install raylib`.
+Sur Debian/Ubuntu : `sudo apt install build-essential libraylib-dev` (ou compiler raylib depuis les sources).
 
 ## Installation et lancement
 
@@ -86,6 +89,7 @@ Autres commandes :
 
 ```
 .
+├── assets/    # Images des pièces (version raylib)
 ├── include/   # Headers (.h) : déclarations des types et fonctions
 ├── src/       # Code source (.c)
 ├── tests/     # Tests
@@ -97,6 +101,8 @@ Autres commandes :
 ## Ce que ce projet m'apprend
 
 - Organisation d'un projet C en plusieurs fichiers et `Makefile`
+- Séparation entre la logique du jeu et son affichage
+- Utilisation d'une bibliothèque externe (raylib) et boucle de jeu graphique
 - `struct`, `enum`, `typedef`, tableaux 2D
 - Pointeurs, passage par adresse, `const`
 - Lecture et validation d'entrées utilisateur
