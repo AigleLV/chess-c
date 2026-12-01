@@ -1,0 +1,14 @@
+# Fichiers compilés
+build/
+bin/
+*.o
+*.out
+*.dSYM/
+
+# Sauvegardes de parties
+*.save
+
+# Système / éditeurs
+.DS_Store
+.vscode/
+.idea/
