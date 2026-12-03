@@ -1,4 +1,4 @@
-CC      := cc
+CC      := clang
 CFLAGS  := -Wall -Wextra -Werror -std=c11 -Iinclude
 SRC     := $(wildcard src/*.c)
 OBJ     := $(SRC:src/%.c=build/%.o)

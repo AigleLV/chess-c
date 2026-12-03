@@ -1,7 +1,9 @@
-#include <stdio.h>
+#include "board.h"
 
 int main(void)
 {
-    printf("Chess - a venir !\n");
+    Game game;
+    board_init(&game);
+    board_print(&game);
     return 0;
 }

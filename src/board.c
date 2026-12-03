@@ -1,0 +1,92 @@
+#include <stdio.h>
+#include <ctype.h>
+#include "board.h"
+
+char piece_to_char(Piece p)
+{
+    char c;
+
+    switch (p.type)
+    {
+    case PAWN:
+        c = 'p';
+        break;
+
+    case KNIGHT:
+        c = 'n';
+        break;
+
+    case BISHOP:
+        c = 'b';
+        break;
+
+    case ROOK:
+        c = 'r';
+        break;
+
+    case QUEEN:
+        c = 'q';
+        break;
+
+    case KING:
+        c = 'k';
+        break;
+
+    case EMPTY:
+        c = '.';
+        break;
+
+    default:
+        c = '?';
+        break;
+    }
+
+    /* Les pièces blanches s'affichent en majuscules */
+    if (p.side == SIDE_WHITE)
+        c = toupper(c);
+
+    return c;
+}
+
+void board_init(Game *g)
+{
+    for (int ligne = 0; ligne < 8; ligne++){
+        for (int col = 0; col < 8; col++){
+            g->board[ligne][col].type = EMPTY;
+            g->board[ligne][col].side = SIDE_NONE;
+
+        }
+    }
+    PieceType back[8] = { ROOK, KNIGHT, BISHOP, QUEEN, KING, BISHOP, KNIGHT, ROOK };
+
+    for (int col = 0; col < 8; col++){
+        /* Placement des pions */
+        g->board[1][col].type = PAWN;
+        g->board[1][col].side = SIDE_WHITE;
+
+        g->board[6][col].type = PAWN;
+        g->board[6][col].side = SIDE_BLACK;
+
+        /* Placement des autres pièces */
+        g->board[0][col].type = back[col];
+        g->board[0][col].side = SIDE_WHITE;
+
+        g->board[7][col].type = back[col];
+        g->board[7][col].side = SIDE_BLACK;
+
+    }
+}
+
+void board_print(const Game *g)
+{
+    printf("  a b c d e f g h\n");
+    for (int ligne = 7; ligne >= 0; ligne--){
+        printf("%d ", ligne + 1);
+        for (int col = 0; col < 8; col++){
+            printf("%c ", piece_to_char(g->board[ligne][col]));
+        }
+        printf("%d\n", ligne + 1);
+    }
+    printf("  a b c d e f g h\n");
+}
+

@@ -2,16 +2,16 @@
 #define BOARD_H
 
 typedef enum { EMPTY, PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING } PieceType;
-typedef enum { NONE, WHITE, BLACK } Color;
+typedef enum { SIDE_NONE, SIDE_WHITE, SIDE_BLACK } Side;
 
 typedef struct {
     PieceType type;
-    Color     color;
+    Side side;
 } Piece;
 
 typedef struct {
     Piece board[8][8];
-    Color turn;
+    Side turn;
 } Game;
 
 void board_init(Game *g);

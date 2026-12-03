@@ -118,10 +118,10 @@ typedef struct {
   a b c d e f g h
 ```
 
-- [ ] Définir `PieceType`, `Side`, `Piece`, `Game` dans `board.h`
-- [ ] `void board_init(Game *g)` : place les pièces de départ
-- [ ] `void board_print(const Game *g)` : affiche le plateau (majuscules = blancs) — elle sera déplacée dans `display_terminal.c` à l'étape 6
-- [ ] `char piece_to_char(Piece p)` : convertit une pièce en lettre
+- [X] Définir `PieceType`, `Side`, `Piece`, `Game` dans `board.h`
+- [X] `void board_init(Game *g)` : place les pièces de départ
+- [X] `void board_print(const Game *g)` : affiche le plateau (majuscules = blancs) — elle sera déplacée dans `display_terminal.c` à l'étape 6
+- [X] `char piece_to_char(Piece p)` : convertit une pièce en lettre
 - [ ] Bonus : affichage Unicode (♔♕♖…) ou couleurs ANSI
 
 **Notions :** tableaux 2D, `enum`, `struct`, `typedef`, passage par pointeur, `const`.
@@ -283,3 +283,4 @@ chargement/libération de ressources.
 - Commits petits et fréquents, messages clairs (`Ajoute le mouvement du cavalier`).
 - Utiliser un débogueur (`lldb` sur macOS) au lieu de seulement des `printf`.
 - Écrire un petit test dès qu'un bug est corrigé, pour qu'il ne revienne pas.
+ 
