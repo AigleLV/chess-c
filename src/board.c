@@ -50,6 +50,9 @@ char piece_to_char(Piece p)
 
 void board_init(Game *g)
 {
+    /* Faire que les premiers a commence sont les blancs. */
+    g->turn = SIDE_WHITE;
+
     for (int ligne = 0; ligne < 8; ligne++){
         for (int col = 0; col < 8; col++){
             g->board[ligne][col].type = EMPTY;

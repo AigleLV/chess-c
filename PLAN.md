@@ -97,10 +97,10 @@ typedef struct {
 
 **Objectif :** `make` compile un `main.c` qui affiche « Chess », et le projet est sur GitHub.
 
-- [ ] Comprendre le `Makefile` fourni (cibles `all`, `clean`, `run`)
-- [ ] Compiler avec `-Wall -Wextra -Werror -std=c11` (aucun warning toléré)
-- [ ] `git init`, premier commit, push sur GitHub
-- [ ] Lire : différence entre `.h` et `.c`, entre compilation et édition de liens
+- [x] Comprendre le `Makefile` fourni (cibles `all`, `clean`, `run`)
+- [x] Compiler avec `-Wall -Wextra -Werror -std=c11` (aucun warning toléré)
+- [x] `git init`, premier commit, push sur GitHub
+- [x] Lire : différence entre `.h` et `.c`, entre compilation et édition de liens
 
 ---
 
@@ -132,12 +132,12 @@ typedef struct {
 
 **Objectif :** l'utilisateur tape `e2e4`, la pièce se déplace, le tour change.
 
-- [ ] Lire une ligne avec `fgets` (jamais `gets`, éviter `scanf("%s")`)
-- [ ] `int parse_move(const char *str, Move *m)` : `"e2e4"` → coordonnées ; retourne 0/1
-- [ ] Rejeter les saisies invalides (`"z9a1"`, `"e2"`, chaîne vide…)
-- [ ] `void apply_move(Game *g, Move m)` : déplace la pièce, vide la case de départ
-- [ ] Boucle de jeu : afficher → lire → appliquer → changer de joueur
-- [ ] Commande `quit` pour sortir proprement
+- [x] Lire une ligne avec `fgets` (jamais `gets`, éviter `scanf("%s")`)
+- [x] `int parse_move(const char *str, Move *m)` : `"e2e4"` → coordonnées ; retourne 0/1
+- [x] Rejeter les saisies invalides (`"z9a1"`, `"e2"`, chaîne vide…)
+- [x] `void apply_move(Game *g, Move m)` : déplace la pièce, vide la case de départ
+- [x] Boucle de jeu : afficher → lire → appliquer → changer de joueur
+- [x] Commande `quit` pour sortir proprement
 
 **Notions :** chaînes de caractères, `'e' - 'a'`, valeurs de retour comme code d'erreur, pointeurs de sortie.
 
