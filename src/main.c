@@ -2,6 +2,7 @@
 #include <string.h>
 #include "board.h"
 #include "move.h"
+#include "rules.h"
 
 int main(void)
 {
@@ -29,8 +30,11 @@ int main(void)
                 return 0;
             }
 
-            if (parse_move(input, &m) == 0) {
+            else if (parse_move(input, &m) == 0) {
                 printf("Coup invalide, recommence.\n");
+            }
+            else if (is_pseudo_legal(&game, m) == 0) {
+                printf("Coup illégal, recommence.\n");
             }
             else {
                 apply_move(&game, m);
