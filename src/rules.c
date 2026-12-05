@@ -237,3 +237,24 @@ int is_legal(const Game *g, Move m)
     }
 }
 
+int generate_legal_moves(const Game *g, Move list[])
+{
+    int count = 0;
+ 
+    for (int fr = 0; fr < 8; fr++){
+        for (int fc = 0; fc < 8; fc++){
+            if (g->board[fr][fc].side == g->turn){
+                for (int tr = 0; tr < 8; tr++){
+                    for (int tc = 0; tc < 8; tc++){
+                        Move m = { fr, fc, tr, tc };
+                        if (is_legal(g,m) && (count < MAX_MOVES)){
+                            list[count] = m;
+                            count ++;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return count;
+}

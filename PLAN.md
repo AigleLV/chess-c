@@ -169,11 +169,11 @@ Commence par les règles générales, puis une fonction par pièce :
 
 **Objectif :** impossible de jouer un coup qui laisse son propre roi attaqué.
 
-- [ ] `int find_king(const Game *g, Side s, int *row, int *col)`
-- [ ] `int is_square_attacked(const Game *g, int row, int col, Side by)` : une pièce de `by` peut-elle aller là ?
-- [ ] `int in_check(const Game *g, Side s)`
-- [ ] `int is_legal(const Game *g, Move m)` : copier le `Game`, jouer le coup sur la copie, vérifier que le roi n'est pas en échec
-- [ ] Afficher « Échec ! » quand c'est le cas
+- [x] `int find_king(const Game *g, Side s, int *row, int *col)`
+- [x] `int is_square_attacked(const Game *g, int row, int col, Side by)` : une pièce de `by` peut-elle aller là ?
+- [x] `int in_check(const Game *g, Side s)`
+- [x] `int is_legal(const Game *g, Move m)` : copier le `Game`, jouer le coup sur la copie, vérifier que le roi n'est pas en échec
+- [x] Afficher « Échec ! » quand c'est le cas
 
 **Notions :** copie de structures (`Game copy = *g;`), différence copie / pointeur, fonctions sans effet de bord.
 
