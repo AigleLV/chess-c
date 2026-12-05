@@ -183,10 +183,10 @@ Commence par les règles générales, puis une fonction par pièce :
 
 **Objectif :** la partie s'arrête sur échec et mat ou pat.
 
-- [ ] `int generate_legal_moves(const Game *g, Move *list)` : retourne le nombre de coups légaux
-- [ ] Aucun coup légal + en échec → **échec et mat**
-- [ ] Aucun coup légal + pas en échec → **pat** (nulle)
-- [ ] Afficher le vainqueur et quitter la boucle
+- [x] `int generate_legal_moves(const Game *g, Move *list)` : retourne le nombre de coups légaux
+- [x] Aucun coup légal + en échec → **échec et mat**
+- [x] Aucun coup légal + pas en échec → **pat** (nulle)
+- [x] Afficher le vainqueur et quitter la boucle
 - [ ] Bonus : nulle par matériel insuffisant (roi contre roi…)
 
 **Notions :** tableau de taille fixe (`Move list[256]`) ou dynamique, compteurs, retour multiple.

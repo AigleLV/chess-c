@@ -1,26 +1,37 @@
 CC      := clang
 CFLAGS  := -Wall -Wextra -Werror -std=c11 -Iinclude
-SRC     := $(wildcard src/*.c)
-OBJ     := $(SRC:src/%.c=build/%.o)
-BIN     := bin/chess
 
-all: $(BIN)
+RAYLIB_CFLAGS := $(shell pkg-config --cflags raylib)
+RAYLIB_LIBS   := $(shell pkg-config --libs raylib)
 
-$(BIN): $(OBJ)
+CORE_OBJ := build/board.o build/move.o build/rules.o
+
+all: bin/chess bin/chess-gui
+
+bin/chess: $(CORE_OBJ) build/main_terminal.o
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $^ -o $@
+
+bin/chess-gui: $(CORE_OBJ) build/main_gui.o
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $^ $(RAYLIB_LIBS) -o $@
+
+build/main_gui.o: CFLAGS += $(RAYLIB_CFLAGS)
 
 build/%.o: src/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-run: $(BIN)
-	./$(BIN)
+run: bin/chess
+	./bin/chess
+
+gui: bin/chess-gui
+	./bin/chess-gui
 
 debug: CFLAGS += -g -O0 -fsanitize=address,undefined
-debug: clean $(BIN)
+debug: clean all
 
 clean:
 	rm -rf build bin
 
-.PHONY: all run debug clean
+.PHONY: all run gui debug clean
