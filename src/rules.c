@@ -146,7 +146,7 @@ static int pawn_can_move(const Game *g, Move m)
     return 1;
 }
 
-
+/* Fonction qui regarde si le coup est possible */
 int is_pseudo_legal(const Game *g, Move m)
 {
     Piece from = g->board[m.from_row][m.from_col];
@@ -182,3 +182,58 @@ int is_pseudo_legal(const Game *g, Move m)
             return 1;
     }
 }
+
+static int find_king(const Game *g, Side s, int *row, int *col)
+{
+    for (int ligne = 0; ligne < 8; ligne++){
+        for (int colonne = 0; colonne < 8; colonne++){
+            if (g->board[ligne][colonne].type == KING && g->board[ligne][colonne].side == s){
+                *row = ligne;
+                *col = colonne;
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+static int is_square_attacked(const Game *g, int row, int col, Side by)
+{
+    Game tmp = *g;
+    tmp.turn = by;
+    for (int r = 0; r < 8; r++){
+        for (int c = 0; c < 8; c++){
+                if (tmp.board[r][c].side == by){
+                    Move ce_move = { r, c, row, col };
+                    if (is_pseudo_legal(&tmp, ce_move)) return 1;
+                }
+        }
+    }
+    return 0;
+}
+
+/* Fonction si on est en echec */
+int in_check(const Game *g, Side s)
+{
+    int row, col;
+    Side att = SIDE_NONE;
+    find_king(g, s, &row, &col);
+    // s est celui qui attaque
+    if (s == SIDE_BLACK) att = SIDE_WHITE;
+    else if (s == SIDE_WHITE) att = SIDE_BLACK;
+    return is_square_attacked(g, row, col, att);
+}
+
+/* Fonction qui regarde si le coup est jouable */
+int is_legal(const Game *g, Move m)
+{
+    if (is_pseudo_legal(g, m) == 0) return 0;
+    else {
+        Side me = g->turn;
+        Game tmp = *g;
+        apply_move(&tmp, m);
+        if (in_check(&tmp, me)) return 0;
+        else return 1;
+    }
+}
+

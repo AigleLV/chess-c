@@ -149,14 +149,14 @@ typedef struct {
 
 Commence par les règles générales, puis une fonction par pièce :
 
-- [ ] Règles communes : case de départ contient une pièce **du joueur**, arrivée n'est pas une pièce alliée, arrivée ≠ départ, coordonnées dans le plateau
-- [ ] Tour (lignes droites) + `path_is_clear()` (aucune pièce entre départ et arrivée)
-- [ ] Fou (diagonales) — réutilise `path_is_clear()`
-- [ ] Dame (= tour + fou)
-- [ ] Cavalier (en L, peut sauter)
-- [ ] Roi (une case)
-- [ ] Pion : avance d'1, de 2 depuis la case de départ, prise en diagonale
-- [ ] `int is_pseudo_legal(const Game *g, Move m)` qui appelle la bonne fonction via un `switch`
+- [x] Règles communes : case de départ contient une pièce **du joueur**, arrivée n'est pas une pièce alliée, arrivée ≠ départ, coordonnées dans le plateau
+- [x] Tour (lignes droites) + `path_is_clear()` (aucune pièce entre départ et arrivée)
+- [x] Fou (diagonales) — réutilise `path_is_clear()`
+- [x] Dame (= tour + fou)
+- [x] Cavalier (en L, peut sauter)
+- [x] Roi (une case)
+- [x] Pion : avance d'1, de 2 depuis la case de départ, prise en diagonale
+- [x] `int is_pseudo_legal(const Game *g, Move m)` qui appelle la bonne fonction via un `switch`
 
 **Notions :** `switch`, découpage en petites fonctions, `abs()`, boucles avec pas (`dx`, `dy` = -1/0/1).
 

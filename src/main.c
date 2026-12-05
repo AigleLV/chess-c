@@ -15,6 +15,9 @@ int main(void)
 
     while (play == 1) {
         board_print(&game);
+        if (in_check(&game, game.turn))
+            printf("Échec !\n");
+        
         printf("%s, votre coup : ", game.turn == SIDE_WHITE ? "Blancs" : "Noirs");
 
         if (fgets(input, sizeof input, stdin) == NULL){
@@ -33,7 +36,7 @@ int main(void)
             else if (parse_move(input, &m) == 0) {
                 printf("Coup invalide, recommence.\n");
             }
-            else if (is_pseudo_legal(&game, m) == 0) {
+            else if (is_legal(&game, m) == 0) {
                 printf("Coup illégal, recommence.\n");
             }
             else {
