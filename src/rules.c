@@ -31,7 +31,6 @@ static int king_can_move(Move m)
     }
 }
 
-
 /* Verification si la ligne pour deplace est vide */
 static int sign(int x)
 {
@@ -84,6 +83,70 @@ static int bishop_can_move(const Game *g, Move m)
     }
 }
 
+/* DAME */
+static int queen_can_move(const Game *g, Move m)
+{
+    int dr = m.to_row - m.from_row;
+    int dc = m.to_col - m.from_col;
+
+    if ((dr != dc && -dr != dc ) && (dr != 0 && dc != 0)){    // On verifie les diagonals et les lignes
+        return 0;
+    }
+
+    else {
+        return path_is_clear(g, m);
+    }
+}
+
+/* PION */
+static int pawn_can_move(const Game *g, Move m)
+{
+    Piece from = g->board[m.from_row][m.from_col];
+    Piece to   = g->board[m.to_row][m.to_col];
+    int dr = m.to_row - m.from_row;
+    int dc = m.to_col - m.from_col;
+
+    /* pion blanc*/
+    if (from.side == SIDE_WHITE){
+        /* Si le pion est sur la ligne 2 */
+        if (m.from_row == 1){   // 1 pas 2 car on commence a 0
+            if (dr != 1 && dr != 2) return 0;
+        }
+        else if (dr != 1) return 0; // Autre que la ligne 2
+
+        if (dr == 2 && g->board[m.from_row + 1][m.from_col].type != EMPTY) return 0;
+        if (dc == 0 && to.side == SIDE_NONE) return 1;
+        
+        /*verifie si il peut prendre en diagonale une piece enemie*/
+        if (abs(dc) == 1 && dr == 1 && to.side == SIDE_BLACK){
+            return 1;
+        }
+        else return 0;
+
+
+    }
+    /* pion noire*/
+    else if (from.side == SIDE_BLACK) {
+        /* Si le pion est sur la ligne 6 */
+        if (m.from_row == 6){   // 1 pas 2 car on commence a 0
+            if (dr != -1 && dr != -2) return 0;
+        }
+        else if (dr != -1) return 0; // Autre que la ligne 2
+
+        if (dr == -2 && g->board[m.from_row - 1][m.from_col].type != EMPTY) return 0;
+        if (dc == 0 && to.side == SIDE_NONE) return 1;
+        
+        /*verifie si il peut prendre en diagonale une piece enemie*/
+        if (abs(dc) == 1 && dr == -1 && to.side == SIDE_WHITE){
+            return 1;
+        }
+        else return 0;
+    }
+    
+    return 1;
+}
+
+
 int is_pseudo_legal(const Game *g, Move m)
 {
     Piece from = g->board[m.from_row][m.from_col];
@@ -107,6 +170,12 @@ int is_pseudo_legal(const Game *g, Move m)
 
         case BISHOP:
             return bishop_can_move(g, m);
+
+        case QUEEN:
+            return queen_can_move(g, m);
+
+        case PAWN:
+            return pawn_can_move(g, m);
         
     
         default:
