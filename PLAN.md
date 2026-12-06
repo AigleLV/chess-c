@@ -199,34 +199,34 @@ Commence par les règles générales, puis une fonction par pièce :
 Les règles des étapes 3 à 5 sont réutilisées **sans modification**.
 
 ### 6.1 — Installation
-- [ ] `brew install raylib`
-- [ ] Ajouter au `Makefile` :
+- [x] `brew install raylib`
+- [x] Ajouter au `Makefile` :
   ```make
   CFLAGS  += $(shell pkg-config --cflags raylib)
   LDFLAGS += $(shell pkg-config --libs raylib)
   ```
   et utiliser `$(LDFLAGS)` dans la règle d'édition de liens
-- [ ] Ouvrir une fenêtre vide (`InitWindow`, boucle `while (!WindowShouldClose())`, `CloseWindow`)
+- [x] Ouvrir une fenêtre vide (`InitWindow`, boucle `while (!WindowShouldClose())`, `CloseWindow`)
 
 ### 6.2 — Séparer l'affichage
-- [ ] Déplacer `board_print` dans `display_terminal.c`
-- [ ] Créer `display.h` avec les fonctions d'affichage communes
-- [ ] Vérifier que le jeu en terminal marche toujours (rien ne doit casser)
+- [x] Déplacer `board_print` dans `display_terminal.c`
+- [x] Créer `display.h` avec les fonctions d'affichage communes
+- [x] Vérifier que le jeu en terminal marche toujours (rien ne doit casser)
 
 ### 6.3 — Dessiner le plateau
-- [ ] Constante `#define CASE 80` (taille d'une case en pixels)
-- [ ] Damier : `DrawRectangle`, couleur selon `(ligne + col) % 2`
-- [ ] Attention : à l'écran, y = 0 est **en haut** → `y = (7 - ligne) * CASE`
-- [ ] Pièces en lettres d'abord (`DrawText`), puis en images (`LoadTexture` / `DrawTexture`
+- [x] Constante `#define CASE 80` (taille d'une case en pixels)
+- [x] Damier : `DrawRectangle`, couleur selon `(ligne + col) % 2`
+- [x] Attention : à l'écran, y = 0 est **en haut** → `y = (7 - ligne) * CASE`
+- [x] Pièces en lettres d'abord (`DrawText`), puis en images (`LoadTexture` / `DrawTexture`
   avec des PNG dans `assets/`, à libérer avec `UnloadTexture`)
-- [ ] Coordonnées a–h / 1–8 sur les bords
+- [x] Coordonnées a–h / 1–8 sur les bords
 
 ### 6.4 — Jouer à la souris
-- [ ] Convertir un clic en case : `col = x / CASE`, `ligne = 7 - y / CASE`
-- [ ] 1er clic : sélectionner une pièce du joueur dont c'est le tour (case surlignée)
-- [ ] 2e clic : construire un `Move` et appeler **la même** fonction `is_legal` qu'en terminal
-- [ ] Afficher les cases où la pièce sélectionnée peut aller (grâce à `generate_legal_moves`)
-- [ ] Mettre en évidence le roi en échec, afficher « Échec et mat » / « Pat » à la fin
+- [x] Convertir un clic en case : `col = x / CASE`, `ligne = 7 - y / CASE`
+- [x] 1er clic : sélectionner une pièce du joueur dont c'est le tour (case surlignée)
+- [x] 2e clic : construire un `Move` et appeler **la même** fonction `is_legal` qu'en terminal
+- [x] Afficher les cases où la pièce sélectionnée peut aller (grâce à `generate_legal_moves`)
+- [x] Mettre en évidence le roi en échec, afficher « Échec et mat » / « Pat » à la fin
 
 ### 6.5 — Choisir le mode
 - [ ] Deux exécutables (`make terminal` et `make gui`) **ou** un argument `./chess --gui`

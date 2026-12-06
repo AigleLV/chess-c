@@ -42,8 +42,12 @@ int main(void)
     int sel_row = 0, sel_col = 0;
 
     while (!WindowShouldClose()) {
+        Move list[MAX_MOVES];
+        int n = generate_legal_moves(&game, list);
+        int game_over = (n == 0);
+
         /* 1. Entrées */
-        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && !game_over) {
             Vector2 mouse = GetMousePosition();
             int col = (int)mouse.x / CASE;
             int row = 7 - (int)mouse.y / CASE;
@@ -70,17 +74,39 @@ int main(void)
             }
         }
         
-        
         /* 2. Dessin */
         BeginDrawing();
         ClearBackground(RAYWHITE);
         draw_board(&game);
 
+        // Voir la pièce sélectionnée
         if (selected) {
             int x = sel_col * CASE;
             int y = (7 - sel_row) * CASE;
             DrawRectangle(x, y, CASE, CASE, Fade(YELLOW, 0.5f));
         }
+
+        // Affiche le vainqueur
+        const char *texte = "";
+
+        if (game_over && in_check(&game, game.turn)) {
+            if (game.turn == SIDE_BLACK) texte = "Échec et Mat, Victoire des Blancs";
+            if (game.turn == SIDE_WHITE) texte = "Échec et Mat, Victoire des Noirs";
+
+        }
+        else if (game_over) {
+            texte = "PAT partie nulle";
+        }
+        else if (in_check(&game, game.turn)) {
+            if (game.turn == SIDE_BLACK) texte = "Les noirs sont en échec";
+            if (game.turn == SIDE_WHITE) texte = "Les blancs sont en échec";
+        }
+        else {
+            if (game.turn == SIDE_BLACK) texte = "Au tours au noirs";
+            if (game.turn == SIDE_WHITE) texte = "Au tours au blancs";
+        }
+
+        DrawText(texte, 10, 8 * CASE + 10, 20, BLACK);
 
         EndDrawing();
     }
