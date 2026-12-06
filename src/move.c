@@ -25,7 +25,21 @@ void apply_move(Game *g, Move m)
     g->board[m.from_row][m.from_col].type = EMPTY;
     g->board[m.from_row][m.from_col].side = SIDE_NONE;
 
+    Piece *p = &g->board[m.to_row][m.to_col];
+
+    /* Promotion : un pion qui atteint la dernière rangée devient une dame */
+    if (p->type == PAWN && ((p->side == SIDE_WHITE && m.to_row == 7) || (p->side == SIDE_BLACK && m.to_row == 0))) {
+        p->type = QUEEN;
+    }
+
     /* Changement de joueur*/
-    if (g->turn == SIDE_BLACK) g->turn = SIDE_WHITE;
-    else if (g->turn == SIDE_WHITE) g->turn = SIDE_BLACK;
+    if (g->turn == SIDE_BLACK){ 
+        g->turn = SIDE_WHITE;
+    }
+
+    else if (g->turn == SIDE_WHITE) {
+        g->turn = SIDE_BLACK;
+    }
+
+
 }
