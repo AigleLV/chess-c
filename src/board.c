@@ -52,6 +52,8 @@ void board_init(Game *g)
 {
     /* Faire que les premiers a commence sont les blancs. */
     g->turn = SIDE_WHITE;
+    g->ep_col = -1;
+    g->ep_row = -1;
 
     for (int ligne = 0; ligne < 8; ligne++){
         for (int col = 0; col < 8; col++){

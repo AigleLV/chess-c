@@ -12,6 +12,7 @@ typedef struct {
 typedef struct {
     Piece board[8][8];
     Side turn;
+    int   ep_row, ep_col;   /* case de prise en passant, -1 si aucune */
 } Game;
 
 void board_init(Game *g);

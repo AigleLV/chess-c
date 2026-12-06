@@ -242,9 +242,9 @@ chargement/libération de ressources.
 
 **Objectif :** toutes les règles officielles des déplacements.
 
-- [ ] **Promotion** : pion sur la dernière rangée → demander la pièce (`e7e8q` en terminal, petit menu en raylib)
+- [x] **Promotion** : pion sur la dernière rangée → demander la pièce (`e7e8q` en terminal, petit menu en raylib)
 - [ ] **Roque** : roi et tour jamais bougés, cases vides, roi ni en échec ni traversant une case attaquée
-- [ ] **Prise en passant** : mémoriser la colonne du pion qui vient d'avancer de 2
+- [x] **Prise en passant** : mémoriser la colonne du pion qui vient d'avancer de 2
 - [ ] Mettre à jour les droits de roque dans `apply_move`
 
 **Notions :** opérations bit à bit pour les flags (`rights & WHITE_KINGSIDE`), état qui évolue.

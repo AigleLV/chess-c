@@ -118,7 +118,7 @@ static int pawn_can_move(const Game *g, Move m)
         if (dc == 0 && to.side == SIDE_NONE) return 1;
         
         /*verifie si il peut prendre en diagonale une piece enemie*/
-        if (abs(dc) == 1 && dr == 1 && to.side == SIDE_BLACK){
+        if (abs(dc) == 1 && dr == 1 && (to.side == SIDE_BLACK || (m.to_row == g->ep_row && m.to_col == g->ep_col))) {
             return 1;
         }
         else return 0;
@@ -137,7 +137,7 @@ static int pawn_can_move(const Game *g, Move m)
         if (dc == 0 && to.side == SIDE_NONE) return 1;
         
         /*verifie si il peut prendre en diagonale une piece enemie*/
-        if (abs(dc) == 1 && dr == -1 && to.side == SIDE_WHITE){
+        if (abs(dc) == 1 && dr == -1 && (to.side == SIDE_WHITE || (m.to_row == g->ep_row && m.to_col == g->ep_col))) {
             return 1;
         }
         else return 0;
