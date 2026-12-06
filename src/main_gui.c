@@ -38,7 +38,7 @@ int main(void)
     SetTargetFPS(60);
 
     // Pour utiliser la souris
-    int selected = 0;        // 1 si une pièce est sélectionnée
+    int selected = 0; // piece selection = 1
     int sel_row = 0, sel_col = 0;
 
     while (!WindowShouldClose()) {
@@ -47,13 +47,41 @@ int main(void)
             Vector2 mouse = GetMousePosition();
             int col = (int)mouse.x / CASE;
             int row = 7 - (int)mouse.y / CASE;
-            printf("clic : colonne %d, ligne %d\n", col, row);
-        }
 
+            if (col >= 0 && col <= 7 && row >= 0 && row <= 7) { // clic dans le plateau
+            
+                if (selected == 0) {
+                    // PREMIER CLIC
+
+                    if (game.board[row][col].side == game.turn){
+                        selected = 1;
+                        sel_row = row;
+                        sel_col = col;
+                    }
+                }
+                else {
+                    // SECOND CLIC
+                    Move m = {sel_row, sel_col, row, col};
+                    if (is_legal(&game, m)){
+                        apply_move(&game, m);
+                    }
+                    selected = 0;
+                }
+            }
+        }
+        
+        
         /* 2. Dessin */
         BeginDrawing();
         ClearBackground(RAYWHITE);
         draw_board(&game);
+
+        if (selected) {
+            int x = sel_col * CASE;
+            int y = (7 - sel_row) * CASE;
+            DrawRectangle(x, y, CASE, CASE, Fade(YELLOW, 0.5f));
+        }
+
         EndDrawing();
     }
 
