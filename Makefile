@@ -1,5 +1,5 @@
 CC      := clang
-CFLAGS  := -Wall -Wextra -Werror -std=c11 -Iinclude
+CFLAGS  := -Wall -Wextra -Werror -std=c11 -Iinclude -MMD -MP
 
 RAYLIB_CFLAGS := $(shell pkg-config --cflags raylib)
 RAYLIB_LIBS   := $(shell pkg-config --libs raylib)
@@ -35,3 +35,5 @@ clean:
 	rm -rf build bin
 
 .PHONY: all run gui debug clean
+
+-include $(wildcard build/*.d)

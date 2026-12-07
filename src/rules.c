@@ -201,6 +201,11 @@ static int is_square_attacked(const Game *g, int row, int col, Side by)
 {
     Game tmp = *g;
     tmp.turn = by;
+
+    tmp.board[row][col].type = PAWN;
+    if (by == SIDE_WHITE) tmp.board[row][col].side = SIDE_BLACK;
+    else tmp.board[row][col].side = SIDE_WHITE;
+
     for (int r = 0; r < 8; r++){
         for (int c = 0; c < 8; c++){
                 if (tmp.board[r][c].side == by){
@@ -224,17 +229,61 @@ int in_check(const Game *g, Side s)
     return is_square_attacked(g, row, col, att);
 }
 
+/* Fonction qui regarde si le roque est autorisé */
+static int can_castle(const Game *g, Move m)
+{
+    int row = 0;
+    Side adv = SIDE_BLACK;
+    int right_k = CASTLE_WK;
+    int right_q = CASTLE_WQ;
+
+    if (g->turn == SIDE_BLACK) {
+        row = 7;
+        adv = SIDE_WHITE;
+        right_k = CASTLE_BK;
+        right_q = CASTLE_BQ;
+    }
+
+    /* 1. le roi doit être sur sa case de départ (e1 ou e8) */
+    if (m.from_row != row || m.from_col != 4) return 0;
+
+    /* petit roque */
+    if (m.to_col == 6) {
+        if ((g->castling & right_k) == 0) return 0;                                      /* 2. droit perdu */
+        if (g->board[row][5].type != EMPTY || g->board[row][6].type != EMPTY) return 0;  /* 3. cases vides */
+        if (in_check(g, g->turn)) return 0;                                              /* 4. pas en échec */
+        if (is_square_attacked(g, row, 5, adv)) return 0;                                /* 5. f1/f8 pas attaquée */
+        return 1;
+    }
+
+    /* grand roque */
+    if (m.to_col == 2) {
+        if ((g->castling & right_q) == 0) return 0;
+        if (g->board[row][1].type != EMPTY || g->board[row][2].type != EMPTY || g->board[row][3].type != EMPTY) return 0;
+        if (in_check(g, g->turn)) return 0;
+        if (is_square_attacked(g, row, 3, adv)) return 0;                                /* d1/d8 pas attaquée */
+        return 1;
+    }
+
+    return 0;
+}
+
 /* Fonction qui regarde si le coup est jouable */
 int is_legal(const Game *g, Move m)
 {
-    if (is_pseudo_legal(g, m) == 0) return 0;
-    else {
-        Side me = g->turn;
-        Game tmp = *g;
-        apply_move(&tmp, m);
-        if (in_check(&tmp, me)) return 0;
-        else return 1;
-    }
+    Piece p = g->board[m.from_row][m.from_col];
+    int roque = (p.type == KING && p.side == g->turn && m.from_row == m.to_row && abs(m.to_col - m.from_col) == 2);
+
+    /* le roque a ses propres règles, les autres coups passent par is_pseudo_legal */
+    if (roque && can_castle(g, m) == 0) return 0;
+    if (!roque && is_pseudo_legal(g, m) == 0) return 0;
+
+    /* on joue le coup sur une copie : interdit s'il laisse notre roi en échec */
+    Side me = g->turn;
+    Game tmp = *g;
+    apply_move(&tmp, m);
+    if (in_check(&tmp, me)) return 0;
+    else return 1;
 }
 
 int generate_legal_moves(const Game *g, Move list[])

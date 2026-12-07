@@ -55,6 +55,9 @@ void board_init(Game *g)
     g->ep_col = -1;
     g->ep_row = -1;
 
+    /* Pour les rocs */
+    g->castling = CASTLE_WK | CASTLE_WQ | CASTLE_BK | CASTLE_BQ;
+
     for (int ligne = 0; ligne < 8; ligne++){
         for (int col = 0; col < 8; col++){
             g->board[ligne][col].type = EMPTY;

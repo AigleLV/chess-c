@@ -51,6 +51,37 @@ void apply_move(Game *g, Move m)
         g->ep_row = -1;
         g->ep_col = -1;
     }
+
+    /* Roque : si le roi se déplace de 2 colonnes, on déplace aussi la tour */
+    if (p->type == KING && abs(m.to_col - m.from_col) == 2) {
+        if (m.to_col == 6) {            /* petit roque : tour de h vers f */
+            g->board[m.to_row][5] = g->board[m.to_row][7];
+            g->board[m.to_row][7].type = EMPTY;
+            g->board[m.to_row][7].side = SIDE_NONE;
+        }
+        if (m.to_col == 2) {            /* grand roque : tour de a vers d */
+            g->board[m.to_row][3] = g->board[m.to_row][0];
+            g->board[m.to_row][0].type = EMPTY;
+            g->board[m.to_row][0].side = SIDE_NONE;
+        }
+    }
+
+    /* Droits de roque : le roi qui bouge perd ses deux roques */
+    if (p->type == KING && p->side == SIDE_WHITE) {
+        g->castling &= ~CASTLE_WK;
+        g->castling &= ~CASTLE_WQ;
+    }
+    if (p->type == KING && p->side == SIDE_BLACK) {
+        g->castling &= ~CASTLE_BK;
+        g->castling &= ~CASTLE_BQ;
+    }
+
+    /* Droits de roque : un coup qui part d'un coin ou y arrive retire ce roque */
+    if ((m.from_row == 0 && m.from_col == 0) || (m.to_row == 0 && m.to_col == 0)) g->castling &= ~CASTLE_WQ;
+    if ((m.from_row == 0 && m.from_col == 7) || (m.to_row == 0 && m.to_col == 7)) g->castling &= ~CASTLE_WK;
+    if ((m.from_row == 7 && m.from_col == 0) || (m.to_row == 7 && m.to_col == 0)) g->castling &= ~CASTLE_BQ;
+    if ((m.from_row == 7 && m.from_col == 7) || (m.to_row == 7 && m.to_col == 7)) g->castling &= ~CASTLE_BK;
+
     /* Changement de joueur*/
     if (g->turn == SIDE_BLACK){ 
         g->turn = SIDE_WHITE;
