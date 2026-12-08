@@ -48,6 +48,34 @@ char piece_to_char(Piece p)
     return c;
 }
 
+/* Renvoie le symbole Unicode de la pièce (une chaîne UTF-8 de 3 octets) */
+const char *piece_to_utf8(Piece p)
+{
+    if (p.side == SIDE_WHITE) {
+        switch (p.type) {
+        case KING:   return "♔";
+        case QUEEN:  return "♕";
+        case ROOK:   return "♖";
+        case BISHOP: return "♗";
+        case KNIGHT: return "♘";
+        case PAWN:   return "♙";
+        default:     return "?";
+        }
+    }
+    if (p.side == SIDE_BLACK) {
+        switch (p.type) {
+        case KING:   return "♚";
+        case QUEEN:  return "♛";
+        case ROOK:   return "♜";
+        case BISHOP: return "♝";
+        case KNIGHT: return "♞";
+        case PAWN:   return "♟";
+        default:     return "?";
+        }
+    }
+    return ".";   /* case vide */
+}
+
 void board_init(Game *g)
 {
     /* Faire que les premiers a commence sont les blancs. */
@@ -91,7 +119,7 @@ void board_print(const Game *g)
     for (int ligne = 7; ligne >= 0; ligne--){
         printf("%d ", ligne + 1);
         for (int col = 0; col < 8; col++){
-            printf("%c ", piece_to_char(g->board[ligne][col]));
+            printf("%s ", piece_to_utf8(g->board[ligne][col]));
         }
         printf("%d\n", ligne + 1);
     }

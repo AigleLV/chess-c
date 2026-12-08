@@ -9,7 +9,7 @@
 #define WIDTH  (8 * CASE)
 #define HEIGHT (8 * CASE + BAR)
 
-static void draw_board(const Game *g)
+static void draw_board(const Game *g, Font font)
 {
     for (int row = 0; row < 8; row++) {
         for (int col = 0; col < 8; col++) {
@@ -21,9 +21,21 @@ static void draw_board(const Game *g)
 
             Piece p = g->board[row][col];
             if (p.type != EMPTY) {
-                char txt[2] = { piece_to_char(p), '\0' };
-                Color pc = (p.side == SIDE_WHITE) ? WHITE : BLACK;
-                DrawText(txt, x + 28, y + 20, 40, pc);
+                /* le symbole « plein » de la même pièce (♚ ♛ ♜ ...) */
+                Piece plein = p;
+                plein.side = SIDE_BLACK;
+                const char *s_plein = piece_to_utf8(plein);
+
+                /* centrer le symbole dans la case */
+                Vector2 taille = MeasureTextEx(font, s_plein, 64, 0);
+                Vector2 pos = { x + (CASE - taille.x) / 2, y + (CASE - taille.y) / 2 };
+
+                if (p.side == SIDE_WHITE) {
+                    DrawTextEx(font, s_plein, pos, 64, 0, WHITE);           /* intérieur blanc */
+                    DrawTextEx(font, piece_to_utf8(p), pos, 64, 0, BLACK);  /* contour noir */
+                } else {
+                    DrawTextEx(font, s_plein, pos, 64, 0, BLACK);
+                }
             }
         }
     }
@@ -36,6 +48,12 @@ int main(void)
 
     InitWindow(WIDTH, HEIGHT, "Chess");
     SetTargetFPS(60);
+
+ 
+    /* Police qui contient les pièces d'échecs (♔ = U+2654 ... ♟ = U+265F) */
+    int codepoints[12];
+    for (int i = 0; i < 12; i++) codepoints[i] = 0x2654 + i;
+    Font font = LoadFontEx("/System/Library/Fonts/Supplemental/Arial Unicode.ttf", 64, codepoints, 12);
 
     // Pour utiliser la souris
     int selected = 0; // piece selection = 1
@@ -77,7 +95,7 @@ int main(void)
         /* 2. Dessin */
         BeginDrawing();
         ClearBackground(RAYWHITE);
-        draw_board(&game);
+        draw_board(&game, font);
 
         // Voir la pièce sélectionnée
         if (selected) {
@@ -111,6 +129,7 @@ int main(void)
         EndDrawing();
     }
 
+    UnloadFont(font);
     CloseWindow();
     return 0;
 }

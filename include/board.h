@@ -24,5 +24,6 @@ typedef struct {
 void board_init(Game *g);
 void board_print(const Game *g);
 char piece_to_char(Piece p);
+const char *piece_to_utf8(Piece p);
 
 #endif
