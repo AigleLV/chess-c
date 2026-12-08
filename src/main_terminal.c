@@ -1,8 +1,10 @@
 #include <stdio.h>
 #include <string.h>
+
 #include "board.h"
 #include "move.h"
 #include "rules.h"
+#include "history.h"
 
 int main(void)
 {
@@ -12,6 +14,9 @@ int main(void)
 
     board_init(&game);
     int play = 1;
+
+    History hist;
+    history_init(&hist);
 
     while (play == 1) {
         board_print(&game);
@@ -45,7 +50,10 @@ int main(void)
                 if (strcmp(input, "quit") == 0 ) {
                     play = 0;
                     printf("Fin de partie \n");
-                    return 0;
+                }
+
+                else if (strcmp(input, "undo") == 0) {
+                    if (history_pop(&hist, &game) == 0) printf("Aucun coup à annuler.\n");
                 }
 
                 else if (parse_move(input, &m) == 0) {
@@ -55,10 +63,12 @@ int main(void)
                     printf("Coup illégal, recommence.\n");
                 }
                 else {
+                    history_push(&hist, &game);
                     apply_move(&game, m);
                 }
             }
         }
     }
+    history_free(&hist);
     return 0;
 }

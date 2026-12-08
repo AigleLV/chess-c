@@ -1,8 +1,10 @@
 #include <stdio.h>
 #include "raylib.h"
+
 #include "board.h"
 #include "move.h"
 #include "rules.h"
+#include "history.h"
 
 #define CASE   80                  // taille d'une case en pixels
 #define BAR    40                  // hauteur de la barre de texte en bas
@@ -49,6 +51,8 @@ int main(void)
     InitWindow(WIDTH, HEIGHT, "Chess");
     SetTargetFPS(60);
 
+    History hist;
+    history_init(&hist);
  
     /* Police qui contient les pièces d'échecs (♔ = U+2654 ... ♟ = U+265F) */
     int codepoints[12];
@@ -85,13 +89,20 @@ int main(void)
                     // SECOND CLIC
                     Move m = {sel_row, sel_col, row, col};
                     if (is_legal(&game, m)){
+                        history_push(&hist, &game);
                         apply_move(&game, m);
                     }
+                    
                     selected = 0;
                 }
             }
         }
-        
+                
+        if (IsKeyPressed(KEY_BACKSPACE)) {
+            history_pop(&hist, &game);
+            selected = 0;
+        }
+
         /* 2. Dessin */
         BeginDrawing();
         ClearBackground(RAYWHITE);
@@ -128,7 +139,8 @@ int main(void)
 
         EndDrawing();
     }
-
+    
+    history_free(&hist);
     UnloadFont(font);
     CloseWindow();
     return 0;

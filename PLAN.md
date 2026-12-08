@@ -243,9 +243,9 @@ chargement/libération de ressources.
 **Objectif :** toutes les règles officielles des déplacements.
 
 - [x] **Promotion** : pion sur la dernière rangée → demander la pièce (`e7e8q` en terminal, petit menu en raylib)
-- [ ] **Roque** : roi et tour jamais bougés, cases vides, roi ni en échec ni traversant une case attaquée
+- [x] **Roque** : roi et tour jamais bougés, cases vides, roi ni en échec ni traversant une case attaquée
 - [x] **Prise en passant** : mémoriser la colonne du pion qui vient d'avancer de 2
-- [ ] Mettre à jour les droits de roque dans `apply_move`
+- [x] Mettre à jour les droits de roque dans `apply_move`
 
 **Notions :** opérations bit à bit pour les flags (`rights & WHITE_KINGSIDE`), état qui évolue.
 
@@ -255,9 +255,9 @@ chargement/libération de ressources.
 
 **Objectif :** une partie agréable à jouer.
 
-- [ ] Historique des coups → commande `undo` (pile de `Game` ou de coups)
-- [ ] Liste qui grandit avec `malloc`/`realloc`, libérée avec `free`
-- [ ] Vérifier l'absence de fuites mémoire (`leaks` sur macOS, `valgrind` sous Linux, ou `-fsanitize=address`)
+- [x] Historique des coups → commande `undo` (pile de `Game` ou de coups)
+- [x] Liste qui grandit avec `malloc`/`realloc`, libérée avec `free`
+- [x] Vérifier l'absence de fuites mémoire (`leaks` sur macOS, `valgrind` sous Linux, ou `-fsanitize=address`)
 - [ ] Sauvegarder / charger une partie dans un fichier (`fopen`, `fprintf`, `fscanf`)
 - [ ] Bonus : lire/écrire le format **FEN** (standard des positions d'échecs)
 - [ ] Règle des 50 coups, triple répétition
