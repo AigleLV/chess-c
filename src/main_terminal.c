@@ -5,6 +5,7 @@
 #include "move.h"
 #include "rules.h"
 #include "history.h"
+#include "fen.h"
 
 int main(void)
 {
@@ -54,6 +55,12 @@ int main(void)
 
                 else if (strcmp(input, "undo") == 0) {
                     if (history_pop(&hist, &game) == 0) printf("Aucun coup à annuler.\n");
+                }
+
+                else if (strcmp(input, "fen") == 0){
+                    char fen[FEN_MAX];
+                    game_to_fen(&game, fen);
+                    printf("%s\n", fen);
                 }
 
                 else if (parse_move(input, &m) == 0) {
