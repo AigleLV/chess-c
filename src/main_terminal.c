@@ -10,7 +10,7 @@
 int main(void)
 {
     Game game;
-    char input[64];
+    char input[128];
     Move m;
 
     board_init(&game);
@@ -61,6 +61,11 @@ int main(void)
                     char fen[FEN_MAX];
                     game_to_fen(&game, fen);
                     printf("%s\n", fen);
+                }
+
+                else if (strncmp(input, "setfen ", 7) == 0){
+                    if (fen_to_game((input + 7), &game) == 0) printf    ("Fen invalide.\n") ;
+                    
                 }
 
                 else if (parse_move(input, &m) == 0) {
