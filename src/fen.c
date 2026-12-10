@@ -61,13 +61,8 @@ void game_to_fen(const Game *g, char fen[FEN_MAX])
     /* Ajout de l'espace */
     fen[i++] = ' ';
     
-    /* Compteurs */
-    fen[i++] = '0';
-    fen[i++] = ' ';
-    fen[i++] = '1';
-    
-    /* Pour finir */
-    fen[i++] = '\0';
+    /* Compteurs (sprintf écrit les nombres en texte et ajoute le '\0') */
+    sprintf(fen + i, "%d %d", g->halfmove, g->fullmove);
 }
 
 
@@ -94,9 +89,16 @@ int fen_to_game(const char *fen, Game *g)
 {
     Game tmp;
     char placement[72], trait, roques[5], ep[3];
+    int demi, coup;
 
-    /* Étape 1 : découper les 4 premiers champs */
-    if (sscanf(fen, "%71s %c %4s %2s", placement, &trait, roques, ep) != 4) return 0;
+    /* Étape 1 : découper les champs (4 obligatoires, les 2 compteurs facultatifs) */
+    int n = sscanf(fen, "%71s %c %4s %2s %d %d", placement, &trait, roques, ep, &demi, &coup);
+    if (n == 4) {
+        demi = 0;
+        coup = 1;
+    }
+    else if (n != 6) return 0;
+    if (demi < 0 || coup < 1) return 0;
 
     /* Étape 2 : vider le plateau de tmp */
     for(int ligne = 0; ligne <=7; ligne++){
@@ -176,6 +178,9 @@ int fen_to_game(const char *fen, Game *g)
         }
     }
     if (rois_blancs != 1 || rois_noirs != 1) return 0;
+
+    tmp.halfmove = demi;
+    tmp.fullmove = coup;
     
     /* Étape 7 : tout est valide, on remplace la vraie partie */
     *g = tmp;

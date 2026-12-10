@@ -78,6 +78,8 @@ const char *piece_to_utf8(Piece p)
 
 void board_init(Game *g)
 {
+    g->halfmove = 0;
+    g->fullmove = 1;
     /* Faire que les premiers a commence sont les blancs. */
     g->turn = SIDE_WHITE;
     g->ep_col = -1;

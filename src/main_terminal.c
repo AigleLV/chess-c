@@ -38,6 +38,12 @@ int main(void)
             }
             play = 0;
         }
+
+        else if (game.halfmove >= 100){
+            printf("Partie nulle (règle des 50 coups)\n");
+            play = 0;
+        }
+
         else {
             printf("%s, votre coup : ", game.turn == SIDE_WHITE ? "Blancs" : "Noirs");
 

@@ -19,6 +19,8 @@ typedef struct {
     Side turn;
     int   ep_row, ep_col;   /* case de prise en passant, -1 si aucune */
     int castling;
+    int halfmove;
+    int fullmove;
 } Game;
 
 void board_init(Game *g);

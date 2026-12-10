@@ -69,7 +69,7 @@ int main(void)
     while (!WindowShouldClose()) {
         Move list[MAX_MOVES];
         int n = generate_legal_moves(&game, list);
-        int game_over = (n == 0);
+        int game_over = (n == 0 || game.halfmove >= 100);
 
         /* 1. Entrées */
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && !game_over) {
@@ -137,13 +137,15 @@ int main(void)
         // Affiche le vainqueur
         const char *texte = "";
 
-        if (game_over && in_check(&game, game.turn)) {
+        if (n == 0 && in_check(&game, game.turn)) {
             if (game.turn == SIDE_BLACK) texte = "Échec et Mat, Victoire des Blancs";
             if (game.turn == SIDE_WHITE) texte = "Échec et Mat, Victoire des Noirs";
-
         }
-        else if (game_over) {
+        else if (n == 0) {
             texte = "PAT partie nulle";
+        }
+        else if (game.halfmove >= 100) {
+            texte = "Partie nulle (50 coups)";
         }
         else if (in_check(&game, game.turn)) {
             if (game.turn == SIDE_BLACK) texte = "Les noirs sont en échec";

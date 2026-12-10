@@ -25,6 +25,19 @@ void apply_move(Game *g, Move m)
     int old_ep_row = g->ep_row;
     int old_ep_col = g->ep_col;
 
+    /* Si on fait une capture ou un deplacement */
+    if (g->board[m.to_row][m.to_col].side == SIDE_BLACK || 
+        g->board[m.to_row][m.to_col].side ==SIDE_WHITE || 
+        g->board[m.from_row][m.from_col].type == PAWN) { /* alors c'est un deplacement*/
+        g->halfmove = 0;
+    }
+
+    else {
+        g->halfmove ++;
+    }
+    if (g->turn == SIDE_BLACK) g->fullmove ++;
+
+
     /* Deplacement de la piece*/
     g->board[m.to_row][m.to_col] = g->board[m.from_row][m.from_col];
     g->board[m.from_row][m.from_col].type = EMPTY;
