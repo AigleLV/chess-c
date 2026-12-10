@@ -4,6 +4,7 @@ bin/
 *.o
 *.out
 *.dSYM/
+*.fen
 
 # Sauvegardes de parties
 *.save

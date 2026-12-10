@@ -181,3 +181,37 @@ int fen_to_game(const char *fen, Game *g)
     *g = tmp;
     return 1;
 }
+
+/* Fonction pour sauvegarder une partie */
+int save_game(const char *path, const Game *g)
+{
+    char fen[FEN_MAX];
+    game_to_fen(g, fen);
+
+    FILE *f = fopen(path, "w");
+    if (f == NULL) return 0;
+
+    fprintf(f, "%s", fen);
+    fprintf(f, "\n");
+
+    fclose(f);
+    return 1;
+}
+
+/* Fonction pour charger une partie */
+int load_game(const char *path, Game *g)
+{
+     FILE *f = fopen(path, "r");
+     if (f == NULL) return 0;
+
+    char ligne[FEN_MAX + 2];
+
+    if ((fgets(ligne, sizeof(ligne), f)) == NULL){
+        fclose(f);
+        return 0;
+    }
+
+    fclose(f);
+    return fen_to_game(ligne, g);
+}
+

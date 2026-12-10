@@ -64,9 +64,24 @@ int main(void)
                 }
 
                 else if (strncmp(input, "setfen ", 7) == 0){
-                    if (fen_to_game((input + 7), &game) == 0) printf    ("Fen invalide.\n") ;
+                    if (fen_to_game((input + 7), &game) == 0) printf("Fen invalide.\n");
                     
                 }
+
+                else if (strncmp(input, "save ", 5) == 0){
+                    if (save_game((input + 5), &game) == 0) printf("Impossible de sauvegarder.\n");
+                    else printf("Partie sauvegardée.\n");
+                }
+
+                else if (strncmp(input, "load ", 5) == 0){
+                    history_push(&hist, &game);
+                    if (load_game((input + 5), &game) == 0) {
+                        printf("Impossible de charger la partie.\n");
+                        history_pop(&hist, &game);
+                    }
+                    else printf("Partie chargée.\n");
+                }
+
 
                 else if (parse_move(input, &m) == 0) {
                     printf("Coup invalide, recommence.\n");

@@ -258,8 +258,8 @@ chargement/libération de ressources.
 - [x] Historique des coups → commande `undo` (pile de `Game` ou de coups)
 - [x] Liste qui grandit avec `malloc`/`realloc`, libérée avec `free`
 - [x] Vérifier l'absence de fuites mémoire (`leaks` sur macOS, `valgrind` sous Linux, ou `-fsanitize=address`)
-- [ ] Sauvegarder / charger une partie dans un fichier (`fopen`, `fprintf`, `fscanf`)
-- [ ] Bonus : lire/écrire le format **FEN** (standard des positions d'échecs)
+- [x] Sauvegarder / charger une partie dans un fichier (`fopen`, `fprintf`, `fscanf`)
+- [x] Bonus : lire/écrire le format **FEN** (standard des positions d'échecs)
 - [ ] Règle des 50 coups, triple répétition
 
 **Notions :** allocation dynamique, gestion d'erreurs, fichiers, formats texte.
