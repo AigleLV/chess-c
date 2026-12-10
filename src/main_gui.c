@@ -69,7 +69,7 @@ int main(void)
     while (!WindowShouldClose()) {
         Move list[MAX_MOVES];
         int n = generate_legal_moves(&game, list);
-        int game_over = (n == 0 || game.halfmove >= 100 || count_repetitions(&hist, &game) >= 3);
+        int game_over = (n == 0 || game.halfmove >= 100 || count_repetitions(&hist, &game) >= 3 || insufficient_material(&game) == 1);
 
         /* 1. Entrées */
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && !game_over) {
@@ -149,6 +149,9 @@ int main(void)
         }
         else if (count_repetitions(&hist, &game) >= 3) {
             texte = "Partie nulle (triple répétition)";
+        }
+        else if (insufficient_material(&game)) {
+            texte = "Partie nulle (matériel insuffisant)";
         }
         else if (in_check(&game, game.turn)) {
             if (game.turn == SIDE_BLACK) texte = "Les noirs sont en échec";

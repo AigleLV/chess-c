@@ -49,6 +49,11 @@ int main(void)
             play = 0;
         }
 
+        else if (insufficient_material(&game) == 1){
+            printf("Materiel insuffisant\n");
+            play = 0;
+        }
+
         else {
             printf("%s, votre coup : ", game.turn == SIDE_WHITE ? "Blancs" : "Noirs");
 

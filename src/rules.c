@@ -308,3 +308,28 @@ int generate_legal_moves(const Game *g, Move list[])
     return count;
 }
 
+int insufficient_material(const Game *g)
+{
+    int compt_w = 0;
+    int compt_b = 0;
+
+    for (int li = 0; li <= 7; li++){
+        for (int col = 0; col <= 7; col++){
+            if (g->board[li][col].type == PAWN) return 0;
+            if (g->board[li][col].type == ROOK) return 0;
+            if (g->board[li][col].type == QUEEN) return 0;
+
+            if (g->board[li][col].type == BISHOP){
+                if (g->board[li][col].side == SIDE_WHITE) compt_w++;
+                if (g->board[li][col].side == SIDE_BLACK) compt_b++;
+            }
+            if (g->board[li][col].type == KNIGHT){
+                if (g->board[li][col].side == SIDE_WHITE) compt_w++;
+                if (g->board[li][col].side == SIDE_BLACK) compt_b++;
+            }
+        }
+    }
+    if ((compt_b + compt_w) <= 1) return 1;
+    
+    return 0;
+}
