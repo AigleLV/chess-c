@@ -5,6 +5,7 @@
 #include "move.h"
 #include "rules.h"
 #include "history.h"
+#include "fen.h"
 
 #define CASE   80                  // taille d'une case en pixels
 #define BAR    40                  // hauteur de la barre de texte en bas
@@ -53,6 +54,8 @@ int main(void)
 
     History hist;
     history_init(&hist);
+
+    const char *message = "";
  
     /* Police qui contient les pièces d'échecs (♔ = U+2654 ... ♟ = U+265F) */
     int codepoints[12];
@@ -102,6 +105,22 @@ int main(void)
             history_pop(&hist, &game);
             selected = 0;
         }
+                
+        if (IsKeyPressed(KEY_S)) {
+            if (save_game("partie.fen", &game) == 1)message = "Partie sauvegardée";
+            else message = "Impossible de sauvegarder";
+            selected = 0;
+        }
+                
+        if (IsKeyPressed(KEY_L)) {
+            history_push(&hist, &game);
+            if (load_game("partie.fen", &game) == 1) message = "Partie charger";
+            else {
+                message = "Impossible de charger";
+                history_pop(&hist, &game);
+            }
+            selected = 0;
+        }
 
         /* 2. Dessin */
         BeginDrawing();
@@ -136,6 +155,7 @@ int main(void)
         }
 
         DrawText(texte, 10, 8 * CASE + 10, 20, BLACK);
+        DrawText(message, 400, 8 * CASE + 10, 20, BLACK);
 
         EndDrawing();
     }

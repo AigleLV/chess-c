@@ -307,3 +307,4 @@ int generate_legal_moves(const Game *g, Move list[])
     }
     return count;
 }
+
