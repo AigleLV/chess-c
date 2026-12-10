@@ -260,7 +260,7 @@ chargement/libération de ressources.
 - [x] Vérifier l'absence de fuites mémoire (`leaks` sur macOS, `valgrind` sous Linux, ou `-fsanitize=address`)
 - [x] Sauvegarder / charger une partie dans un fichier (`fopen`, `fprintf`, `fscanf`)
 - [x] Bonus : lire/écrire le format **FEN** (standard des positions d'échecs)
-- [ ] Règle des 50 coups, triple répétition
+- [x] Règle des 50 coups, triple répétition
 
 **Notions :** allocation dynamique, gestion d'erreurs, fichiers, formats texte.
 

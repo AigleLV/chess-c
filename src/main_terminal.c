@@ -44,6 +44,11 @@ int main(void)
             play = 0;
         }
 
+        else if (count_repetitions(&hist, &game) >= 3){
+            printf("Partie nulle (triple répétition)\n");
+            play = 0;
+        }
+
         else {
             printf("%s, votre coup : ", game.turn == SIDE_WHITE ? "Blancs" : "Noirs");
 

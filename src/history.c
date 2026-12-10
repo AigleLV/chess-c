@@ -42,3 +42,33 @@ void history_free(History *h)
     free(h->items);
     history_init(h);
 }
+
+static int same_position(const Game *a, const Game *b)
+{
+    if (a->turn != b->turn ||
+        a->castling != b->castling ||
+        a->ep_row != b->ep_row ||
+        a->ep_col != b->ep_col){
+        return 0;
+    }
+
+    for (int li = 0; li <= 7; li++){
+        for (int col = 0; col <= 7; col++){
+            if (a->board[li][col].type != b->board[li][col].type) return 0;
+            if (a->board[li][col].side != b->board[li][col].side) return 0;
+        }
+    }
+
+    return 1;
+}
+
+int count_repetitions(const History *h, const Game *g)
+{
+    int compt = 1;
+    for (int n = 0; n < h->count; n++){
+        if (same_position(&h->items[n], g)) compt ++;
+    }
+    
+    return compt;
+}
+
