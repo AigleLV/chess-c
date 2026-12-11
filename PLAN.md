@@ -268,10 +268,14 @@ chargement/libération de ressources.
 
 ## Étape 9 — Bonus
 
-- [ ] IA aléatoire (choisit un coup légal au hasard : `rand()`)
+- [x] IA aléatoire (choisit un coup légal au hasard : `rand()`)
 - [ ] IA **minimax** avec évaluation matérielle, puis élagage alpha-bêta
 - [ ] raylib : sons (`LoadSound`), animation des déplacements, glisser-déposer des pièces
 - [ ] Tests automatiques : positions connues + nombre de coups attendus (**perft**)
+- [ ] évaluation + glouton
+- [ ] minimax
+- [ ] alpha-bêta
+- [ ] améliorations…
 
 ---
 
