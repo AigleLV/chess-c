@@ -1,11 +1,14 @@
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
+#include <stdlib.h>
 
 #include "board.h"
 #include "move.h"
 #include "rules.h"
 #include "history.h"
 #include "fen.h"
+#include "ai.h"
 
 int main(void)
 {
@@ -18,6 +21,8 @@ int main(void)
 
     History hist;
     history_init(&hist);
+
+    srand(time(NULL));
 
     while (play == 1) {
         board_print(&game);
@@ -54,6 +59,19 @@ int main(void)
             play = 0;
         }
 
+        /* --- DEBUT TOUR de L'IA --- */
+        else if (game.turn == SIDE_BLACK) {
+            Move coup_ia = ai_random_move(&game);
+
+            printf("L'IA joue : %c%c%c%c\n",
+                   'a' + coup_ia.from_col, '1' + coup_ia.from_row,
+                   'a' + coup_ia.to_col,   '1' + coup_ia.to_row);
+
+            history_push(&hist, &game);
+            apply_move(&game, coup_ia);
+        }
+        /* --- FIN TOUR de L'IA --- */
+
         else {
             printf("%s, votre coup : ", game.turn == SIDE_WHITE ? "Blancs" : "Noirs");
 
@@ -71,6 +89,7 @@ int main(void)
 
                 else if (strcmp(input, "undo") == 0) {
                     if (history_pop(&hist, &game) == 0) printf("Aucun coup à annuler.\n");
+                    else history_pop(&hist, &game);
                 }
 
                 else if (strcmp(input, "fen") == 0){

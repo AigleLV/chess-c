@@ -4,7 +4,7 @@ CFLAGS  := -Wall -Wextra -Werror -std=c11 -Iinclude -MMD -MP
 RAYLIB_CFLAGS := $(shell pkg-config --cflags raylib)
 RAYLIB_LIBS   := $(shell pkg-config --libs raylib)
 
-CORE_OBJ := build/board.o build/move.o build/rules.o build/history.o build/fen.o
+CORE_OBJ := build/board.o build/move.o build/rules.o build/history.o build/fen.o build/ai.o
 
 all: bin/chess bin/chess-gui
 
