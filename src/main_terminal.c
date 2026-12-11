@@ -62,7 +62,8 @@ int main(void)
         /* --- DEBUT TOUR de L'IA --- */
         else if (game.turn == SIDE_BLACK) {
 //            Move coup_ia = ai_random_move(&game);   // COUPS aleatoire
-            Move coup_ia = ai_greedy_move(&game);   // COUPS au centime V1
+//            Move coup_ia = ai_greedy_move(&game);   // COUPS au centime V1
+            Move coup_ia = ai_minimax_move(&game, 3);   // IA qui calcule 3 coups a l'avance.
 
             printf("L'IA joue : %c%c%c%c\n",
                    'a' + coup_ia.from_col, '1' + coup_ia.from_row,
