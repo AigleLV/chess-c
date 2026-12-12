@@ -165,8 +165,8 @@ static int minimax(const Game *g, int depth)
 
     if (n == 0){
         if (in_check(g, g->turn)){
-            if (g->turn == SIDE_WHITE) return -MATE_SCORE;
-            else if (g->turn == SIDE_BLACK) return +MATE_SCORE;
+            if (g->turn == SIDE_WHITE) return -MATE_SCORE - depth;
+            else if (g->turn == SIDE_BLACK) return +MATE_SCORE + depth;
         }
         else return 0;
     }
@@ -221,8 +221,8 @@ static int alphabeta(const Game *g, int depth, int alpha, int beta)
 
     if (n == 0){
         if (in_check(g, g->turn)){
-            if (g->turn == SIDE_WHITE) return -MATE_SCORE;
-            else if (g->turn == SIDE_BLACK) return +MATE_SCORE;
+            if (g->turn == SIDE_WHITE) return -MATE_SCORE - depth;
+            else if (g->turn == SIDE_BLACK) return +MATE_SCORE + depth;
         }
         else return 0;
     }
