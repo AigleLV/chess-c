@@ -125,3 +125,82 @@ Move ai_minimax_move(const Game *g, int depth)
 
     return coups[best];
 }
+
+static int alphabeta(const Game *g, int depth, int alpha, int beta)
+{
+    Move coups[MAX_MOVES];
+    int n = generate_legal_moves(g, coups);
+    int meilleur = 0;
+
+    if (n == 0){
+        if (in_check(g, g->turn)){
+            if (g->turn == SIDE_WHITE) return -MATE_SCORE;
+            else if (g->turn == SIDE_BLACK) return +MATE_SCORE;
+        }
+        else return 0;
+    }
+
+    if (depth == 0) return evaluate(g);
+
+    if (g->turn == SIDE_WHITE){
+        meilleur = -INFINI;
+        for (int i = 0; i < n && (alpha < beta); i++){
+            Game copie = *g;
+            apply_move(&copie, coups[i]);
+            int note = alphabeta(&copie, depth - 1, alpha, beta);
+
+            if (note > meilleur) meilleur = note;
+            if (meilleur > alpha) alpha = meilleur;
+
+        }
+    }
+
+    else if (g->turn == SIDE_BLACK){
+        meilleur = +INFINI;
+        for (int i = 0; i < n && (alpha < beta); i++){
+            Game copie = *g;
+            apply_move(&copie, coups[i]);
+            int note = alphabeta(&copie, depth - 1, alpha, beta);
+
+            if (note < meilleur) meilleur = note;
+            if (meilleur < beta) beta = meilleur;
+
+        }
+    }
+
+    return meilleur;
+
+}
+
+Move ai_alphabeta_move(const Game *g, int depth)
+{
+    Move coups[MAX_MOVES];
+    int score_coups[MAX_MOVES];
+    int nb_coups = generate_legal_moves(g, coups);
+
+    int best = 0;
+    int alpha = -INFINI;
+    int beta = +INFINI;
+    for (int i = 0; i < nb_coups; i++){
+        Game tmp = *g;
+        apply_move(&tmp, coups[i]);
+        score_coups[i] = alphabeta(&tmp, depth - 1, alpha, beta);
+
+        if (g->turn == SIDE_WHITE){
+            if (score_coups[i] > score_coups[best]){
+                best = i;
+            }
+            if (score_coups[best] > alpha) alpha = score_coups[best];
+        }
+
+        else if (g->turn == SIDE_BLACK){
+            if (score_coups[i] < score_coups[best]){
+                best = i;
+            }
+            if (score_coups[best] < beta) beta = score_coups[best];
+        }
+    }
+
+    return coups[best];    
+
+}
