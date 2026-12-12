@@ -291,3 +291,4 @@ Move ai_alphabeta_move(const Game *g, int depth)
     return coups[best];    
 
 }
+
