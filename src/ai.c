@@ -7,6 +7,91 @@
 #define MATE_SCORE 100000
 #define INFINI     1000000
 
+/* Bonus par case, vus du côté des blancs : ligne 0 du tableau = rangée 8 (en haut). */
+static const int BONUS_PION[8][8] = {
+    {  0,  0,  0,  0,  0,  0,  0,  0 },
+    { 50, 50, 50, 50, 50, 50, 50, 50 },
+    { 10, 10, 20, 30, 30, 20, 10, 10 },
+    {  5,  5, 10, 25, 25, 10,  5,  5 },
+    {  0,  0,  0, 20, 20,  0,  0,  0 },
+    {  5, -5,-10,  0,  0,-10, -5,  5 },
+    {  5, 10, 10,-20,-20, 10, 10,  5 },
+    {  0,  0,  0,  0,  0,  0,  0,  0 }
+};
+
+static const int BONUS_CAVALIER[8][8] = {
+    {-50,-40,-30,-30,-30,-30,-40,-50 },
+    {-40,-20,  0,  0,  0,  0,-20,-40 },
+    {-30,  0, 10, 15, 15, 10,  0,-30 },
+    {-30,  5, 15, 20, 20, 15,  5,-30 },
+    {-30,  0, 15, 20, 20, 15,  0,-30 },
+    {-30,  5, 10, 15, 15, 10,  5,-30 },
+    {-40,-20,  0,  5,  5,  0,-20,-40 },
+    {-50,-40,-30,-30,-30,-30,-40,-50 }
+};
+
+static const int BONUS_FOU[8][8] = {
+    {-20,-10,-10,-10,-10,-10,-10,-20 },
+    {-10,  0,  0,  0,  0,  0,  0,-10 },
+    {-10,  0,  5, 10, 10,  5,  0,-10 },
+    {-10,  5,  5, 10, 10,  5,  5,-10 },
+    {-10,  0, 10, 10, 10, 10,  0,-10 },
+    {-10, 10, 10, 10, 10, 10, 10,-10 },
+    {-10,  5,  0,  0,  0,  0,  5,-10 },
+    {-20,-10,-10,-10,-10,-10,-10,-20 }
+};
+
+static const int BONUS_TOUR[8][8] = {
+    {  0,  0,  0,  0,  0,  0,  0,  0 },
+    {  5, 10, 10, 10, 10, 10, 10,  5 },
+    { -5,  0,  0,  0,  0,  0,  0, -5 },
+    { -5,  0,  0,  0,  0,  0,  0, -5 },
+    { -5,  0,  0,  0,  0,  0,  0, -5 },
+    { -5,  0,  0,  0,  0,  0,  0, -5 },
+    { -5,  0,  0,  0,  0,  0,  0, -5 },
+    {  0,  0,  0,  5,  5,  0,  0,  0 }
+};
+
+static const int BONUS_DAME[8][8] = {
+    {-20,-10,-10, -5, -5,-10,-10,-20 },
+    {-10,  0,  0,  0,  0,  0,  0,-10 },
+    {-10,  0,  5,  5,  5,  5,  0,-10 },
+    { -5,  0,  5,  5,  5,  5,  0, -5 },
+    {  0,  0,  5,  5,  5,  5,  0, -5 },
+    {-10,  5,  5,  5,  5,  5,  0,-10 },
+    {-10,  0,  5,  0,  0,  0,  0,-10 },
+    {-20,-10,-10, -5, -5,-10,-10,-20 }
+};
+
+static const int BONUS_ROI[8][8] = {
+    {-30,-40,-40,-50,-50,-40,-40,-30 },
+    {-30,-40,-40,-50,-50,-40,-40,-30 },
+    {-30,-40,-40,-50,-50,-40,-40,-30 },
+    {-30,-40,-40,-50,-50,-40,-40,-30 },
+    {-20,-30,-30,-40,-40,-30,-30,-20 },
+    {-10,-20,-20,-20,-20,-20,-20,-10 },
+    { 20, 20,  0,  0,  0,  0, 20, 20 },
+    { 20, 30, 10,  0,  0, 10, 30, 20 }
+};
+
+static int bonus_case(Piece p, int li, int col)
+{
+    int ligne_tab = 0;
+    if (p.side == SIDE_WHITE) ligne_tab = 7 - li;
+    else if (p.side == SIDE_BLACK) ligne_tab = li;
+
+    switch (p.type) {
+        case PAWN:   return BONUS_PION[ligne_tab][col];
+        case KNIGHT: return BONUS_CAVALIER[ligne_tab][col];
+        case BISHOP: return BONUS_FOU[ligne_tab][col];
+        case ROOK: return BONUS_TOUR[ligne_tab][col];
+        case QUEEN: return BONUS_DAME[ligne_tab][col];
+        case KING: return BONUS_ROI[ligne_tab][col];
+        
+        default:     return 0;      /* EMPTY */
+    }
+}
+
 Move ai_random_move(const Game *g)
 {
     Move coups[MAX_MOVES];
@@ -29,6 +114,8 @@ int evaluate(const Game *g)
             else if (g->board[li][col].type == ROOK) piece = 500;
             else if (g->board[li][col].type == QUEEN) piece = 900;
             else if (g->board[li][col].type == KING) piece = 0;
+
+            piece = piece + bonus_case(g->board[li][col], li, col);
 
 
             if (g->board[li][col].side == SIDE_WHITE){
