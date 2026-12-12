@@ -6,6 +6,7 @@
 #include "rules.h"
 #include "history.h"
 #include "fen.h"
+#include "ai.h"
 
 #define CASE   80                  // taille d'une case en pixels
 #define BAR    40                  // hauteur de la barre de texte en bas
@@ -66,13 +67,15 @@ int main(void)
     int selected = 0; // piece selection = 1
     int sel_row = 0, sel_col = 0;
 
+    int attente = 0;
+
     while (!WindowShouldClose()) {
         Move list[MAX_MOVES];
         int n = generate_legal_moves(&game, list);
         int game_over = (n == 0 || game.halfmove >= 100 || count_repetitions(&hist, &game) >= 3 || insufficient_material(&game) == 1);
 
         /* 1. Entrées */
-        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && !game_over) {
+        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && !game_over && (game.turn == SIDE_WHITE) ) {
             Vector2 mouse = GetMousePosition();
             int col = (int)mouse.x / CASE;
             int row = 7 - (int)mouse.y / CASE;
@@ -100,12 +103,25 @@ int main(void)
                 }
             }
         }
-                
-        if (IsKeyPressed(KEY_BACKSPACE)) {
-            history_pop(&hist, &game);
-            selected = 0;
+
+       /* Tour de l'IA : on attend 30 images (½ seconde) pour que le coup
+           du joueur ait le temps d'être dessiné, puis l'IA joue. */
+        if (!game_over && game.turn == SIDE_BLACK) {
+            attente++;
+            if (attente >= 30) {
+                Move coup_ia = ai_alphabeta_move(&game, 4);
+                history_push(&hist, &game);
+                apply_move(&game, coup_ia);
+                attente = 0;
+            }
         }
                 
+        if (IsKeyPressed(KEY_BACKSPACE)) {
+            if (history_pop(&hist, &game) == 1) history_pop(&hist, &game);
+            selected = 0;
+            attente = 0;
+        }
+
         if (IsKeyPressed(KEY_S)) {
             if (save_game("partie.fen", &game) == 1)message = "Partie sauvegardée";
             else message = "Impossible de sauvegarder";
@@ -156,6 +172,9 @@ int main(void)
         else if (in_check(&game, game.turn)) {
             if (game.turn == SIDE_BLACK) texte = "Les noirs sont en échec";
             if (game.turn == SIDE_WHITE) texte = "Les blancs sont en échec";
+        }
+        else if (game.turn == SIDE_BLACK) {
+            texte = "L'IA réfléchit...";
         }
         else {
             if (game.turn == SIDE_BLACK) texte = "Au tours au noirs";
