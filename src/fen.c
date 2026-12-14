@@ -61,8 +61,8 @@ void game_to_fen(const Game *g, char fen[FEN_MAX])
     /* Ajout de l'espace */
     fen[i++] = ' ';
     
-    /* Compteurs (sprintf écrit les nombres en texte et ajoute le '\0') */
-    sprintf(fen + i, "%d %d", g->halfmove, g->fullmove);
+    /* Compteurs (snprintf écrit les nombres en texte, ajoute le '\0' et ne dépasse jamais FEN_MAX) */
+    snprintf(fen + i, FEN_MAX - i, "%d %d", g->halfmove, g->fullmove);
 }
 
 

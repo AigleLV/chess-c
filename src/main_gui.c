@@ -130,7 +130,7 @@ int main(void)
                 
         if (IsKeyPressed(KEY_L)) {
             history_push(&hist, &game);
-            if (load_game("partie.fen", &game) == 1) message = "Partie charger";
+            if (load_game("partie.fen", &game) == 1) message = "Partie chargée";
             else {
                 message = "Impossible de charger";
                 history_pop(&hist, &game);

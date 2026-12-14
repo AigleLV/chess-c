@@ -55,7 +55,7 @@ int main(void)
         }
 
         else if (insufficient_material(&game) == 1){
-            printf("Materiel insuffisant\n");
+            printf("Partie nulle (matériel insuffisant)\n");
             play = 0;
         }
 
@@ -64,7 +64,7 @@ int main(void)
 //            Move coup_ia = ai_random_move(&game);   // COUPS aleatoire
 //            Move coup_ia = ai_greedy_move(&game);   // COUPS au centime V1
 //            Move coup_ia = ai_minimax_move(&game, 3);   // IA qui calcule 3 coups a l'avance. 
-            Move coup_ia = ai_alphabeta_move(&game, 3);   // IA qui utilise apha beta
+            Move coup_ia = ai_alphabeta_move(&game, 4);   // IA qui utilise apha beta
 
             printf("L'IA joue : %c%c%c%c\n",
                    'a' + coup_ia.from_col, '1' + coup_ia.from_row,
