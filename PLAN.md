@@ -271,9 +271,9 @@ chargement/libération de ressources.
 - [x] IA aléatoire (choisit un coup légal au hasard : `rand()`)
 - [x] évaluation + glouton
 - [x] minimax
-- [ ] alpha-bêta
-- [ ] améliorations…
-- [ ] Tests automatiques : positions connues + nombre de coups attendus (**perft**)
+- [x] alpha-bêta
+- [x] améliorations…
+- [x] Tests automatiques : positions connues + nombre de coups attendus (**perft**)
 - [ ] raylib : sons (`LoadSound`), animation des déplacements, glisser-déposer des pièces
 
 ---
