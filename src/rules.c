@@ -3,6 +3,9 @@
 #include <stdlib.h>
 #include "rules.h"
 
+/* Promotion possible*/
+static const PieceType promos[4] = { QUEEN, ROOK, BISHOP, KNIGHT };
+
 /* CAVALIER */
 static int knight_can_move(Move m)
 {
@@ -209,7 +212,7 @@ static int is_square_attacked(const Game *g, int row, int col, Side by)
     for (int r = 0; r < 8; r++){
         for (int c = 0; c < 8; c++){
                 if (tmp.board[r][c].side == by){
-                    Move ce_move = { r, c, row, col };
+                    Move ce_move = { r, c, row, col, EMPTY };
                     if (is_pseudo_legal(&tmp, ce_move)) return 1;
                 }
         }
@@ -295,10 +298,25 @@ int generate_legal_moves(const Game *g, Move list[])
             if (g->board[fr][fc].side == g->turn){
                 for (int tr = 0; tr < 8; tr++){
                     for (int tc = 0; tc < 8; tc++){
-                        Move m = { fr, fc, tr, tc };
-                        if (is_legal(g,m) && (count < MAX_MOVES)){
-                            list[count] = m;
-                            count ++;
+                    
+                        Move m = { fr, fc, tr, tc, EMPTY };
+                        if (is_legal(g,m)){
+                            if (g->board[fr][fc].type == PAWN && (tr == 7 || tr == 0)){
+                                for (int k = 0; k <=3; k++){
+                                    m.promo = promos[k];
+                                    if (count < MAX_MOVES) {
+                                        list[count] = m;
+                                        count ++;
+                                    }
+                                
+                                }
+                            }
+                            else {
+                                if (count < MAX_MOVES){
+                                    list[count] = m;
+                                    count ++;                                    
+                                }
+                            }
                         }
                     }
                 }
@@ -333,3 +351,4 @@ int insufficient_material(const Game *g)
     
     return 0;
 }
+

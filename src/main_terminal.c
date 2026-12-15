@@ -66,9 +66,17 @@ int main(void)
 //            Move coup_ia = ai_minimax_move(&game, 3);   // IA qui calcule 3 coups a l'avance. 
             Move coup_ia = ai_alphabeta_move(&game, 4);   // IA qui utilise apha beta
 
-            printf("L'IA joue : %c%c%c%c\n",
+            printf("L'IA joue : %c%c%c%c",
                    'a' + coup_ia.from_col, '1' + coup_ia.from_row,
                    'a' + coup_ia.to_col,   '1' + coup_ia.to_row);
+
+            if (coup_ia.promo != EMPTY){
+                if (coup_ia.promo == QUEEN) printf("q");
+                else if (coup_ia.promo == ROOK) printf("r");
+                else if (coup_ia.promo == BISHOP) printf("b");
+                else if (coup_ia.promo == KNIGHT) printf("n");
+            }
+            printf("\n");
 
             history_push(&hist, &game);
             apply_move(&game, coup_ia);

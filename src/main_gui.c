@@ -93,7 +93,7 @@ int main(void)
                 }
                 else {
                     // SECOND CLIC
-                    Move m = {sel_row, sel_col, row, col};
+                    Move m = {sel_row, sel_col, row, col, EMPTY};
                     if (is_legal(&game, m)){
                         history_push(&hist, &game);
                         apply_move(&game, m);

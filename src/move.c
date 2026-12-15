@@ -5,7 +5,9 @@
 
 int parse_move(const char *str, Move *m)
 {
-    if (strlen(str) != 4) return 0;
+    size_t len = strlen(str);
+
+    if (len != 4 && len != 5) return 0;
     if (str[0] < 'a' || str[0] > 'h') return 0;
     if (str[2] < 'a' || str[2] > 'h') return 0;
     if (str[1] < '1' || str[1] > '8') return 0;    
@@ -16,6 +18,17 @@ int parse_move(const char *str, Move *m)
 
     m->to_col = str[2] - 'a';
     m->to_row = str[3] - '1';
+    m->promo = EMPTY;
+
+    if (len == 5){
+        if (str[4] == 'q') m->promo = QUEEN;
+        else if (str[4] == 'r') m->promo = ROOK;
+        else if (str[4] == 'b') m->promo = BISHOP;
+        else if (str[4] == 'n') m->promo = KNIGHT;
+        else return 0;
+
+    }
+
     return 1;
 }
 
@@ -47,7 +60,8 @@ void apply_move(Game *g, Move m)
 
     /* Promotion : un pion qui atteint la dernière rangée devient une dame */
     if (p->type == PAWN && ((p->side == SIDE_WHITE && m.to_row == 7) || (p->side == SIDE_BLACK && m.to_row == 0))) {
-        p->type = QUEEN;
+        if (m.promo  == EMPTY)p->type = QUEEN;
+        else p->type = m.promo;
     }
 
         /* Prise en passant : on retire le pion pris, à côté de la case de départ */
@@ -103,6 +117,4 @@ void apply_move(Game *g, Move m)
     else if (g->turn == SIDE_WHITE) {
         g->turn = SIDE_BLACK;
     }
-
-
 }
