@@ -1,5 +1,5 @@
 CC      := clang
-CFLAGS  := -Wall -Wextra -Werror -std=c11 -Iinclude -MMD -MP
+CFLAGS  := -Wall -Wextra -Werror -std=c11 -Iinclude -MMD -MP -O2
 
 RAYLIB_CFLAGS := $(shell pkg-config --cflags raylib)
 RAYLIB_LIBS   := $(shell pkg-config --libs raylib)
