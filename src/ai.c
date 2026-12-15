@@ -130,6 +130,72 @@ int evaluate(const Game *g)
     return compt;
 }
 
+static int valeur_piece(PieceType t)
+{
+    switch (t)
+    {
+
+    case PAWN:
+        return 100;
+
+    case KNIGHT:
+        return 320;
+
+     case BISHOP:
+        return 330;
+
+    case ROOK:
+        return 500;
+
+    case QUEEN:
+        return 900;
+
+    default:
+        return 0;
+    }
+}
+
+static int note_coup(const Game *g, Move m)
+{
+    Piece victime = g->board[m.to_row][m.to_col];
+    Piece attaquant = g->board[m.from_row][m.from_col];
+    int note = 0;
+    if (victime.type != EMPTY){
+        note = 10 * valeur_piece(victime.type) - valeur_piece(attaquant.type);
+    }
+    if (m.promo != EMPTY){
+        note = note + valeur_piece(m.promo);
+    }
+
+    return note;
+}
+
+static void trier_coups(const Game *g, Move coups[], int n)
+{
+    int note[MAX_MOVES];
+    for (int i = 0; i <= (n-1); i++){
+        note[i] = note_coup(g, coups[i]);
+    }
+
+    for (int i = 0; i <= (n-1); i++){
+        Move coup_courant = coups[i];
+        int note_courant = note[i];
+        int j = i - 1;
+        while (j >= 0 && (note[j] < note_courant))
+        {
+            coups[j+1] = coups[j];
+            note[j+1] = note[j];
+            j--;
+        }
+        coups[j+1] = coup_courant;
+        note[j+1] = note_courant;
+        
+    
+    }
+
+
+}
+
 Move ai_greedy_move(const Game *g)
 {
     Move coups[MAX_MOVES];
@@ -228,6 +294,7 @@ static int alphabeta(const Game *g, int depth, int alpha, int beta)
     }
 
     if (depth == 0) return evaluate(g);
+    trier_coups(g, coups, n); 
 
     if (g->turn == SIDE_WHITE){
         meilleur = -INFINI;
@@ -264,6 +331,7 @@ Move ai_alphabeta_move(const Game *g, int depth)
     Move coups[MAX_MOVES];
     int score_coups[MAX_MOVES];
     int nb_coups = generate_legal_moves(g, coups);
+    trier_coups(g, coups, nb_coups);
 
     int best = 0;
     int alpha = -INFINI;
