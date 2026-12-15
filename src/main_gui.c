@@ -13,6 +13,29 @@
 #define WIDTH  (8 * CASE)
 #define HEIGHT (8 * CASE + BAR)
 
+static const PieceType promos[4] = { QUEEN, ROOK, BISHOP, KNIGHT };
+
+static void draw_piece(Piece p, int x, int y, Font font)
+{
+    if (p.type != EMPTY) {
+        /* le symbole « plein » de la même pièce (♚ ♛ ♜ ...) */
+        Piece plein = p;
+        plein.side = SIDE_BLACK;
+        const char *s_plein = piece_to_utf8(plein);
+
+        /* centrer le symbole dans la case */
+        Vector2 taille = MeasureTextEx(font, s_plein, 64, 0);
+        Vector2 pos = { x + (CASE - taille.x) / 2, y + (CASE - taille.y) / 2 };
+
+        if (p.side == SIDE_WHITE) {
+            DrawTextEx(font, s_plein, pos, 64, 0, WHITE);           /* intérieur blanc */
+            DrawTextEx(font, piece_to_utf8(p), pos, 64, 0, BLACK);  /* contour noir */
+        } else {
+            DrawTextEx(font, s_plein, pos, 64, 0, BLACK);
+        }
+    }
+}
+
 static void draw_board(const Game *g, Font font)
 {
     for (int row = 0; row < 8; row++) {
@@ -24,26 +47,11 @@ static void draw_board(const Game *g, Font font)
             DrawRectangle(x, y, CASE, CASE, c);
 
             Piece p = g->board[row][col];
-            if (p.type != EMPTY) {
-                /* le symbole « plein » de la même pièce (♚ ♛ ♜ ...) */
-                Piece plein = p;
-                plein.side = SIDE_BLACK;
-                const char *s_plein = piece_to_utf8(plein);
-
-                /* centrer le symbole dans la case */
-                Vector2 taille = MeasureTextEx(font, s_plein, 64, 0);
-                Vector2 pos = { x + (CASE - taille.x) / 2, y + (CASE - taille.y) / 2 };
-
-                if (p.side == SIDE_WHITE) {
-                    DrawTextEx(font, s_plein, pos, 64, 0, WHITE);           /* intérieur blanc */
-                    DrawTextEx(font, piece_to_utf8(p), pos, 64, 0, BLACK);  /* contour noir */
-                } else {
-                    DrawTextEx(font, s_plein, pos, 64, 0, BLACK);
-                }
-            }
+            draw_piece(p, x, y, font);            
         }
     }
 }
+
 
 int main(void)
 {
@@ -65,7 +73,11 @@ int main(void)
 
     // Pour utiliser la souris
     int selected = 0; // piece selection = 1
-    int sel_row = 0, sel_col = 0;
+    int sel_row = 0;
+    int sel_col = 0;
+
+    int promo_en_attente = 0;   // 1 = le menu de promotion est affiché
+    Move coup_promo;            // le coup mis de côté en attendant le choix
 
     int attente = 0;
 
@@ -75,7 +87,19 @@ int main(void)
         int game_over = (n == 0 || game.halfmove >= 100 || count_repetitions(&hist, &game) >= 3 || insufficient_material(&game) == 1);
 
         /* 1. Entrées */
-        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && !game_over && (game.turn == SIDE_WHITE) ) {
+        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && promo_en_attente) {
+            // BLOC C : choix dans le menu de promotion
+            Vector2 mouse = GetMousePosition();
+            int k = (int)mouse.x / CASE - 2;
+            if ((mouse.y >= CASE * 3 && mouse.y < CASE * 4) && ((k >= 0 && k <= 3))){
+                coup_promo.promo = promos[k];
+                history_push(&hist, &game);
+                apply_move(&game, coup_promo);
+            }
+            promo_en_attente = 0;
+        }
+
+        else if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && !game_over && (game.turn == SIDE_WHITE) ) {
             Vector2 mouse = GetMousePosition();
             int col = (int)mouse.x / CASE;
             int row = 7 - (int)mouse.y / CASE;
@@ -95,10 +119,15 @@ int main(void)
                     // SECOND CLIC
                     Move m = {sel_row, sel_col, row, col, EMPTY};
                     if (is_legal(&game, m)){
-                        history_push(&hist, &game);
-                        apply_move(&game, m);
+                        if (game.board[sel_row][sel_col].type == PAWN && (row == 7 || row == 0)){
+                            coup_promo = m;
+                            promo_en_attente = 1;
+                        }
+                        else {
+                            history_push(&hist, &game);
+                            apply_move(&game, m);
+                        }
                     }
-                    
                     selected = 0;
                 }
             }
@@ -119,6 +148,7 @@ int main(void)
         if (IsKeyPressed(KEY_BACKSPACE)) {
             if (history_pop(&hist, &game) == 1) history_pop(&hist, &game);
             selected = 0;
+            promo_en_attente = 0;
             attente = 0;
         }
 
@@ -126,6 +156,7 @@ int main(void)
             if (save_game("partie.fen", &game) == 1)message = "Partie sauvegardée";
             else message = "Impossible de sauvegarder";
             selected = 0;
+            promo_en_attente = 0;
         }
                 
         if (IsKeyPressed(KEY_L)) {
@@ -136,6 +167,7 @@ int main(void)
                 history_pop(&hist, &game);
             }
             selected = 0;
+            promo_en_attente = 0;
         }
 
         /* 2. Dessin */
@@ -149,11 +181,25 @@ int main(void)
             int y = (7 - sel_row) * CASE;
             DrawRectangle(x, y, CASE, CASE, Fade(YELLOW, 0.5f));
         }
+        if (promo_en_attente){
+            DrawRectangle(0, 0, 8 * CASE, 8 * CASE, Fade(BLACK, 0.5f));
+            for (int k = 0; k <= 3; k++){
+                int x = (2 + k) * CASE;
+                int y = 3 * CASE;
+
+                DrawRectangle(x, y, CASE, CASE, BEIGE);
+                Piece p = {promos[k], SIDE_WHITE};
+                draw_piece(p, x, y, font);
+            }
+        }
 
         // Affiche le vainqueur
         const char *texte = "";
+        if (promo_en_attente){
+            texte = "Choisis ta pièce de promotion";
+        }
 
-        if (n == 0 && in_check(&game, game.turn)) {
+        else if (n == 0 && in_check(&game, game.turn)) {
             if (game.turn == SIDE_BLACK) texte = "Échec et Mat, Victoire des Blancs";
             if (game.turn == SIDE_WHITE) texte = "Échec et Mat, Victoire des Noirs";
         }
@@ -177,8 +223,8 @@ int main(void)
             texte = "L'IA réfléchit...";
         }
         else {
-            if (game.turn == SIDE_BLACK) texte = "Au tours au noirs";
-            if (game.turn == SIDE_WHITE) texte = "Au tours au blancs";
+            if (game.turn == SIDE_BLACK) texte = "Au tour des noirs";
+            if (game.turn == SIDE_WHITE) texte = "Au tour des blancs";
         }
 
         DrawText(texte, 10, 8 * CASE + 10, 20, BLACK);
