@@ -180,7 +180,19 @@ int main(void)
             int x = sel_col * CASE;
             int y = (7 - sel_row) * CASE;
             DrawRectangle(x, y, CASE, CASE, Fade(YELLOW, 0.5f));
+
+        // Les coups possibles
+            for (int i = 0; i < n; i++){
+                if (list[i].from_row == sel_row && list[i].from_col == sel_col){
+                    if (list[i].promo == EMPTY || list[i].promo == QUEEN){
+                        int cx = list[i].to_col * CASE + CASE / 2;
+                        int cy = (7 - list[i].to_row) * CASE + CASE / 2;
+                        DrawCircle(cx, cy, CASE / 6, Fade(BLACK, 0.3f));
+                    }
+                }
+            }
         }
+
         if (promo_en_attente){
             DrawRectangle(0, 0, 8 * CASE, 8 * CASE, Fade(BLACK, 0.5f));
             for (int k = 0; k <= 3; k++){
