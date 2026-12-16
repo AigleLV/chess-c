@@ -23,7 +23,8 @@ Ce plan découpe le projet en **étapes courtes**, chacune avec :
 | 6 | On joue à la souris dans une fenêtre raylib | bibliothèque externe, boucle de jeu, séparation logique/affichage |
 | 7 | Roque, prise en passant, promotion | état de partie, flags, cas particuliers |
 | 8 | Annuler un coup, sauvegarder/charger | piles, `malloc`/`free`, fichiers (`fopen`) |
-| 9 (bonus) | IA simple, sons, animations | récursivité, minimax |
+| 9 (bonus) | IA alpha-bêta, tests perft | récursivité, minimax, alpha-bêta |
+| 10 (bonus bonus) | Interface plus agréable, IA plus forte | temps réel, audio, hachage, formats PGN/UCI |
 
 ---
 
@@ -118,11 +119,11 @@ typedef struct {
   a b c d e f g h
 ```
 
-- [X] Définir `PieceType`, `Side`, `Piece`, `Game` dans `board.h`
-- [X] `void board_init(Game *g)` : place les pièces de départ
-- [X] `void board_print(const Game *g)` : affiche le plateau (majuscules = blancs) — elle sera déplacée dans `display_terminal.c` à l'étape 6
-- [X] `char piece_to_char(Piece p)` : convertit une pièce en lettre
-- [ ] Bonus : affichage Unicode (♔♕♖…) ou couleurs ANSI
+- [x] Définir `PieceType`, `Side`, `Piece`, `Game` dans `board.h`
+- [x] `void board_init(Game *g)` : place les pièces de départ
+- [x] `void board_print(const Game *g)` : affiche le plateau (majuscules = blancs) — elle sera déplacée dans `display_terminal.c` à l'étape 6
+- [x] `char piece_to_char(Piece p)` : convertit une pièce en lettre
+- [x] Bonus : affichage Unicode (♔♕♖…) ou couleurs ANSI
 
 **Notions :** tableaux 2D, `enum`, `struct`, `typedef`, passage par pointeur, `const`.
 
@@ -187,7 +188,7 @@ Commence par les règles générales, puis une fonction par pièce :
 - [x] Aucun coup légal + en échec → **échec et mat**
 - [x] Aucun coup légal + pas en échec → **pat** (nulle)
 - [x] Afficher le vainqueur et quitter la boucle
-- [ ] Bonus : nulle par matériel insuffisant (roi contre roi…)
+- [x] Bonus : nulle par matériel insuffisant (roi contre roi…)
 
 **Notions :** tableau de taille fixe (`Move list[256]`) ou dynamique, compteurs, retour multiple.
 
@@ -229,7 +230,7 @@ Les règles des étapes 3 à 5 sont réutilisées **sans modification**.
 - [x] Mettre en évidence le roi en échec, afficher « Échec et mat » / « Pat » à la fin
 
 ### 6.5 — Choisir le mode
-- [ ] Deux exécutables (`make terminal` et `make gui`) **ou** un argument `./chess --gui`
+- [x] Deux exécutables (`make run` et `make gui`) **ou** un argument `./chess --gui`
 
 **Notions :** utiliser une bibliothèque externe (headers, `pkg-config`, édition de liens),
 boucle de jeu (entrées → mise à jour → dessin, 60 fois/seconde), état d'interface
@@ -274,7 +275,55 @@ chargement/libération de ressources.
 - [x] alpha-bêta
 - [x] améliorations…
 - [x] Tests automatiques : positions connues + nombre de coups attendus (**perft**)
-- [ ] raylib : sons (`LoadSound`), animation des déplacements, glisser-déposer des pièces
+- [ ] raylib : sons (`LoadSound`), animation des déplacements, glisser-déposer des pièces → détaillé dans l'**Étape 10**
+
+---
+
+## Étape 10 — Bonus bonus : améliorer le jeu
+
+**Objectif :** le jeu est complet ; on le rend plus agréable, plus fort et plus propre.
+Chaque case est indépendante : choisis dans l'ordre que tu veux.
+Garde la règle d'or : `make perft` doit toujours passer après un changement.
+
+### 10.1 — Interface raylib
+- [x] Points sur les cases où la pièce sélectionnée peut aller (une seule fois par case pour les promotions)
+- [ ] Anneau sur les cases où l'on peut **prendre** (`DrawRing`) au lieu d'un point
+- [ ] Colorer les deux cases du **dernier coup joué** (on voit enfin ce que l'IA a joué)
+- [ ] Roi en échec sur fond rouge
+- [ ] Glisser-déposer des pièces (`IsMouseButtonDown`, dessiner la pièce sous la souris)
+- [ ] Animation des déplacements (interpoler la position avec `GetFrameTime`)
+- [ ] Sons : déplacement, prise, échec (`InitAudioDevice`, `LoadSound`, `PlaySound`)
+- [ ] Jouer avec les **noirs** (retourner le plateau : `row` ↔ `7 - row`)
+- [ ] Choisir la difficulté de l'IA (touches 1 à 5 → profondeur)
+- [ ] Liste des coups joués à côté du plateau (notation `e2e4`, puis notation algébrique `Nf3`)
+- [ ] Pièces en images PNG (`LoadTexture`, à libérer avec `UnloadTexture`)
+
+### 10.2 — Intelligence artificielle
+- [x] Tri des coups MVV-LVA (prises les plus intéressantes en premier)
+- [ ] Mesurer la profondeur 5 contre la 4 (`./bin/match 5 4 10`), et l'utiliser si elle gagne
+- [ ] Varier le jeu : choisir au hasard entre des coups de même score
+- [ ] Table du roi **en finale** (le roi va au centre quand il reste peu de pièces)
+- [ ] Recherche de tranquillité (*quiescence*) : au bout de la profondeur, continuer les prises pour éviter l'« effet d'horizon »
+- [ ] Approfondissement itératif + limite de temps (`clock()`) : l'IA réfléchit X secondes
+- [ ] Table de transposition (hachage **Zobrist**) pour ne pas recalculer une position déjà vue
+- [ ] Petit livre d'ouvertures (quelques débuts de partie connus)
+
+### 10.3 — Formats et outils
+- [ ] Exporter la partie au format **PGN** (le format standard des parties d'échecs)
+- [ ] Rejeter les saisies du type `e2e4q` (une lettre de promotion sur un coup qui n'est pas une promotion)
+- [ ] Un seul exécutable : `./bin/chess --gui`
+- [ ] Protocole **UCI** : brancher l'IA sur une vraie interface d'échecs (Cute Chess, Arena…)
+- [ ] Plus de positions dans `tests/perft.c` (positions 3 à 6 du wiki Chess Programming)
+
+### 10.4 — Petit ménage du code
+- [ ] `static const` sur le tableau `promos` de `rules.c`
+- [ ] `size_t len = strlen(str);` une seule fois dans `parse_move`
+- [ ] `else if` pour la lettre de promotion affichée dans `main_terminal.c`
+- [ ] Supprimer l'ancienne boucle commentée en bas de `tests/perft.c`
+- [ ] Mettre à jour le commentaire de la promotion dans `apply_move`
+
+**Notions :** interpolation et temps réel, audio, hachage (`uint64_t`, XOR), mesure du temps,
+formats d'échange (PGN, UCI), `stdin`/`stdout` comme protocole.
 
 ---
 

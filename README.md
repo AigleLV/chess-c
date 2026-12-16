@@ -1,59 +1,62 @@
 # ♟️ Chess in C
 
-Un jeu d'échecs écrit en **C** (C11), jouable dans le terminal puis dans une fenêtre graphique avec [raylib](https://www.raylib.com/).
+Un jeu d'échecs complet écrit en **C** (C11), jouable dans le **terminal** ou dans une
+**fenêtre graphique** avec [raylib](https://www.raylib.com/), contre une **IA alpha-bêta**.
 
-Ce projet est avant tout un **projet d'apprentissage** : le but est de progresser en C
-(structures, pointeurs, mémoire, compilation séparée, fichiers…) en construisant un
-programme complet et non trivial.
+C'est un **projet d'apprentissage** : le but était de progresser en C (structures, pointeurs,
+mémoire, compilation séparée, fichiers, récursivité…) en construisant un programme complet.
+La feuille de route détaillée est dans [PLAN.md](PLAN.md).
 
-> 🚧 **Projet en cours de développement** — voir [PLAN.md](PLAN.md) pour la feuille de route.
+<p align="center">
+  <img src="docs/capture.png" alt="Interface raylib : le cavalier sélectionné montre ses coups possibles" width="420">
+</p>
 
 ---
 
 ## Fonctionnalités
 
-- [ ] Affichage de l'échiquier dans le terminal
-- [ ] Saisie des coups en notation simple (`e2e4`)
-- [ ] Déplacements de toutes les pièces
-- [ ] Détection de l'échec, de l'échec et mat et du pat
-- [ ] Interface graphique avec raylib (jeu à la souris)
-- [ ] Roque, prise en passant, promotion
-- [ ] Annulation de coup (`undo`)
-- [ ] Sauvegarde / chargement de partie
-- [ ] IA simple (bonus)
+**Règles complètes**
+- Déplacements de toutes les pièces, échec, échec et mat, pat
+- Roque, prise en passant, promotion au choix (dame, tour, fou, cavalier)
+- Nulles : règle des 50 coups, triple répétition, matériel insuffisant
 
-## Aperçu
+**Deux interfaces**
+- Terminal, avec des pièces en Unicode (♔ ♕ ♖ ♗ ♘ ♙)
+- Fenêtre raylib jouable à la souris : case sélectionnée, points sur les coups possibles,
+  menu de promotion, messages d'échec et de fin de partie
 
-```
-  a b c d e f g h
-8 r n b q k b n r 8
-7 p p p p p p p p 7
-6 . . . . . . . . 6
-5 . . . . . . . . 5
-4 . . . . P . . . 4
-3 . . . . . . . . 3
-2 P P P P . P P P 2
-1 R N B Q K B N R 1
-  a b c d e f g h
+**Confort**
+- Annuler un coup
+- Sauvegarder / charger une partie au format **FEN**
 
-Noirs, votre coup :
-```
+**Intelligence artificielle**
+- Recherche **alpha-bêta** (profondeur 4) avec tri des coups **MVV-LVA**
+- Évaluation : matériel + tables de position des pièces
+- Outil `match` pour faire s'affronter deux niveaux d'IA et estimer l'écart d'Elo
 
-Majuscules = pièces blanches, minuscules = pièces noires.
-`K` roi · `Q` dame · `R` tour · `B` fou · `N` cavalier · `P` pion.
+**Tests**
+- Tests **perft** : le nombre de positions atteintes est comparé aux valeurs de référence
+  (position de départ et position « Kiwipete », jusqu'à la profondeur 4)
+- Mémoire vérifiée sans fuite (`leaks`, `-fsanitize=address,undefined`)
 
 ---
 
 ## Prérequis
 
-- Un compilateur C (`gcc` ou `clang`)
-- `make`
-- [raylib](https://www.raylib.com/) pour la version graphique (à partir de l'étape 6)
+- Un compilateur C (`clang` ou `gcc`) et `make`
+- [raylib](https://www.raylib.com/) pour la version graphique
 
-Sur macOS : `xcode-select --install` puis `brew install raylib`.
-Sur Debian/Ubuntu : `sudo apt install build-essential libraylib-dev` (ou compiler raylib depuis les sources).
+Sur macOS :
 
-## Installation et lancement
+```bash
+xcode-select --install
+```
+
+```bash
+brew install raylib
+```
+
+## Installation
 
 ```bash
 git clone https://github.com/AigleLV/chess-c.git
@@ -64,24 +67,72 @@ cd chess-c
 ```
 
 ```bash
-make run
+make
 ```
 
-Autres commandes :
+## Commandes `make`
 
-| Commande     | Effet                                      |
-|--------------|--------------------------------------------|
-| `make`       | Compile le jeu dans `bin/chess`            |
-| `make run`   | Compile puis lance le jeu                  |
-| `make debug` | Compile avec symboles de debug + sanitizers |
-| `make clean` | Supprime les fichiers compilés             |
+| Commande     | Effet                                                   |
+|--------------|---------------------------------------------------------|
+| `make`       | Compile tout dans `bin/`                                |
+| `make run`   | Lance le jeu dans le terminal (`bin/chess`)             |
+| `make gui`   | Lance le jeu dans une fenêtre raylib (`bin/chess-gui`)  |
+| `make perft` | Lance les tests perft                                   |
+| `make debug` | Recompile avec symboles de debug + sanitizers           |
+| `make clean` | Supprime les fichiers compilés                          |
+
+---
 
 ## Comment jouer
 
-- Tapez un coup sous la forme `case_départ` + `case_arrivée` : `e2e4`, `g1f3`…
-- Promotion : ajoutez la pièce voulue, par ex. `e7e8q`.
-- Roque : déplacez le roi de deux cases (`e1g1` ou `e1c1`).
-- `undo` annule le dernier coup, `quit` quitte la partie.
+Dans les deux versions, vous jouez les **blancs** et l'IA joue les **noirs**.
+
+### Version graphique (`make gui`)
+
+| Action                | Comment                                              |
+|-----------------------|------------------------------------------------------|
+| Jouer un coup         | Cliquer sur une pièce, puis sur la case d'arrivée    |
+| Promotion             | Choisir la pièce dans le menu qui s'affiche          |
+| Annuler               | `Retour arrière` (annule votre coup et celui de l'IA) |
+| Sauvegarder / charger | `S` / `L` (fichier `partie.fen`)                     |
+
+### Version terminal (`make run`)
+
+```
+  a b c d e f g h
+8 ♜ ♞ ♝ ♛ ♚ ♝ ♞ ♜ 8
+7 ♟ ♟ ♟ ♟ ♟ ♟ ♟ ♟ 7
+6 . . . . . . . . 6
+5 . . . . . . . . 5
+4 . . . . . . . . 4
+3 . . . . . . . . 3
+2 ♙ ♙ ♙ ♙ ♙ ♙ ♙ ♙ 2
+1 ♖ ♘ ♗ ♕ ♔ ♗ ♘ ♖ 1
+  a b c d e f g h
+Blancs, votre coup :
+```
+
+| Commande          | Effet                                                    |
+|-------------------|----------------------------------------------------------|
+| `e2e4`            | Joue un coup : case de départ + case d'arrivée           |
+| `e1g1`            | Roque : on déplace le roi de deux cases                  |
+| `e7e8q`           | Promotion : `q` dame, `r` tour, `b` fou, `n` cavalier (dame par défaut) |
+| `undo`            | Annule votre dernier coup et celui de l'IA               |
+| `save fichier`    | Sauvegarde la partie (format FEN)                        |
+| `load fichier`    | Charge une partie                                        |
+| `fen`             | Affiche la position actuelle en FEN                      |
+| `setfen <FEN>`    | Place une position donnée en FEN                         |
+| `quit`            | Quitte la partie                                         |
+
+### Faire jouer l'IA contre elle-même
+
+```bash
+./bin/match 3 2 10
+```
+
+Les arguments sont : profondeur de l'IA A, profondeur de l'IA B, nombre de parties.
+Les couleurs alternent à chaque partie. Le programme affiche le score et l'écart d'Elo estimé.
+Une profondeur `0` joue au hasard, `1` joue le meilleur coup immédiat.
 
 ---
 
@@ -89,26 +140,43 @@ Autres commandes :
 
 ```
 .
-├── assets/    # Images des pièces (version raylib)
-├── include/   # Headers (.h) : déclarations des types et fonctions
-├── src/       # Code source (.c)
-├── tests/     # Tests
+├── include/          # Headers (.h) : types et déclarations
+├── src/
+│   ├── board.c       # Plateau, pièces, position de départ
+│   ├── move.c        # Lecture d'un coup (e2e4) et application sur le plateau
+│   ├── rules.c       # Règles : coups légaux, échec, mat, pat, nulles
+│   ├── history.c     # Pile de positions (annuler, répétitions)
+│   ├── fen.c         # Lecture / écriture FEN, sauvegarde / chargement
+│   ├── ai.c          # Évaluation et recherche alpha-bêta
+│   ├── main_terminal.c   # Version terminal
+│   ├── main_gui.c    # Version raylib
+│   └── match.c       # IA contre IA
+├── tests/perft.c     # Tests perft
+├── docs/             # Capture d'écran
 ├── Makefile
-├── PLAN.md    # Feuille de route détaillée, étape par étape
+├── PLAN.md           # Feuille de route, étape par étape
 └── README.md
 ```
 
-## Ce que ce projet m'apprend
+La **logique du jeu** (`board`, `move`, `rules`, `history`, `fen`, `ai`) est séparée de
+l'**affichage** : le terminal et raylib utilisent exactement les mêmes règles.
 
-- Organisation d'un projet C en plusieurs fichiers et `Makefile`
-- Séparation entre la logique du jeu et son affichage
-- Utilisation d'une bibliothèque externe (raylib) et boucle de jeu graphique
-- `struct`, `enum`, `typedef`, tableaux 2D
-- Pointeurs, passage par adresse, `const`
-- Lecture et validation d'entrées utilisateur
-- Allocation dynamique (`malloc` / `free`) et chasse aux fuites mémoire
-- Lecture / écriture de fichiers
-- Algorithmique : génération de coups, récursivité (minimax)
+## Ce que ce projet m'a appris
+
+- Organiser un projet C en plusieurs fichiers, avec un `Makefile` (dépendances automatiques `-MMD -MP`)
+- Séparer la logique du jeu de son affichage
+- Utiliser une bibliothèque externe (raylib) et écrire une boucle de jeu graphique
+- `struct`, `enum`, `typedef`, tableaux 2D, pointeurs et `const`
+- Lire et valider des entrées utilisateur (`fgets`, parsing de chaînes)
+- Allocation dynamique (`malloc` / `realloc` / `free`) et chasse aux fuites mémoire
+- Lire et écrire des fichiers, et un format standard (FEN)
+- Algorithmique : génération de coups, récursivité, minimax, alpha-bêta, tri des coups
+- Tester son code (perft) et mesurer les performances (`-O2`)
+
+## Pour aller plus loin
+
+Les prochaines améliorations possibles (interface, IA, formats PGN/UCI…) sont listées dans
+l'**Étape 10** de [PLAN.md](PLAN.md).
 
 ## Licence
 
